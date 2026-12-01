@@ -14,7 +14,7 @@ import Dueto from '../components/ejecutivo/Dueto.astro';
 import Clima from '../components/ejecutivo/Clima.astro';
 import Galeria from '../components/ejecutivo/Galeria.astro';
 import Pie from '../components/ejecutivo/Pie.astro';
-import { SITIO, AIRBNB, foto, comedorGente, waTexto, pad } from '../data/sitio';
+import { SITIO, AIRBNB, foto, comedorGente, banos, waTexto, pad } from '../data/sitio';
 import '../styles/globals.css';
 import '../styles/ejecutivo.css';
 
@@ -32,6 +32,7 @@ const habitaciones = [
   { f: foto('pieza-matrimonial-2'), alt: 'Habitación doble con cama de dos plazas' },
   { f: foto('pieza-doble-3'), alt: 'Habitación doble con techo de madera' },
   { f: foto('pieza-doble-2'), alt: 'Habitación doble con dos camas y velador al medio' },
+  ...banos,
 ];
 
 const platos = [

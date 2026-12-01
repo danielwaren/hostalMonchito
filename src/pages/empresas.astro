@@ -15,7 +15,7 @@ import Dueto from '../components/ejecutivo/Dueto.astro';
 import Clima from '../components/ejecutivo/Clima.astro';
 import Galeria from '../components/ejecutivo/Galeria.astro';
 import Pie from '../components/ejecutivo/Pie.astro';
-import { SITIO, CORREO, foto, comedorGente, galeria, waTexto } from '../data/sitio';
+import { SITIO, CORREO, foto, comedorGente, galeria, banos, waTexto } from '../data/sitio';
 import '../styles/globals.css';
 import '../styles/ejecutivo.css';
 
@@ -33,6 +33,7 @@ const habitaciones = [
   { f: foto('pieza-doble-2'), alt: 'Habitación doble con dos camas y velador al medio' },
   { f: foto('pieza-matrimonial-2'), alt: 'Habitación doble con cama de dos plazas y escritorio' },
   { f: foto('pieza-doble-3'), alt: 'Habitación doble con techo de madera' },
+  ...banos,
 ];
 
 const comedor = [
@@ -45,7 +46,7 @@ const comedor = [
 ];
 
 // La galería de esta página parte por lo que más pregunta una empresa: habitaciones y comedor.
-const orden = ['habitaciones', 'casa', 'cocina', 'entorno'];
+const orden = ['habitaciones', 'banos', 'casa', 'cocina', 'entorno'];
 const fotosEmpresa = [...galeria].sort((a, b) => orden.indexOf(a.cat) - orden.indexOf(b.cat));
 
 // Rubros: tipos de empresa y servicio que aparecieron en las prospecciones (sin nombrar empresas).

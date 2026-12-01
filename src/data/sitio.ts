@@ -37,7 +37,20 @@ export const comedorGente: Foto = {
   vertical: false,
 };
 
-export type Categoria = 'casa' | 'habitaciones' | 'cocina' | 'entorno';
+/** Baños compartidos (fotos del anuncio de Airbnb del propio hostal, 1200 px de origen). */
+const bano = (n: string, lqip: string): Foto => ({
+  grande: `/img/empresas/${n}-1200.webp`,
+  chica: `/img/empresas/${n}-800.webp`,
+  srcset: `/img/empresas/${n}-800.webp 800w, /img/empresas/${n}-1200.webp 1200w`,
+  vertical: false,
+  lqip,
+});
+export const banos = [
+  { f: bano('bano-1', 'data:image/webp;base64,UklGRnwAAABXRUJQVlA4IHAAAACQBACdASoYABIAPu1irVAppSQisBgIATAdiWUAxNgPENxSQO6mfm+J0voARQAA/q8bq0z/Sk+Dpc0BrFUe3vlww2UwrE+OoRRDe1+ZMTXGrKTCiBbP3cHKnyTJ2gnIIyT5HFHYBHhNSuQGMELcwAAA'), alt: 'Baño compartido con ducha, lavamanos y ventana' },
+  { f: bano('bano-2', 'data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAQBQCdASoYABIAPu1kqk2ppaQiMAgBMB2JZACxHyGCdFGv3ytfrXpHKFJKuSEqUw5AAP5oA+XYPIw96DsTlHvmGVQpMmOpQLnEE2Yqq+DLooC0NLaa8bu5fWaOj/nnEaFmuiQpHcJOM/u8LRYvG8/uTB/cS8j3B82QcKUAAAA='), alt: 'Baño compartido con tina y ducha' },
+];
+
+export type Categoria = 'casa' | 'habitaciones' | 'banos' | 'cocina' | 'entorno';
 export type ItemGaleria = { src: string; grande: string; alt: string; cat: Categoria; vertical: boolean; lqip?: string };
 
 const deFoto = (n: string, alt: string, cat: Categoria): ItemGaleria => {
@@ -54,6 +67,7 @@ export const galeria: ItemGaleria[] = [
   deFoto('pieza-individual', 'Habitación individual con escritorio', 'habitaciones'),
   deFoto('cazuela', 'Cazuela', 'cocina'),
   deFoto('pieza-matrimonial-2', 'Habitación doble con cama de dos plazas', 'habitaciones'),
+  ...banos.map((b) => ({ src: b.f.chica, grande: b.f.grande, alt: b.alt, cat: 'banos' as Categoria, vertical: false, lqip: b.f.lqip })),
   deFoto('cheesecake-maracuya', 'Cheesecake de maracuyá', 'cocina'),
   deFoto('pasta-casera', 'Pasta fresca', 'cocina'),
   deFoto('pieza-doble-3', 'Habitación doble con techo de madera', 'habitaciones'),
@@ -72,6 +86,7 @@ export const filtrosGaleria: { id: 'todo' | Categoria; nombre: string }[] = [
   { id: 'todo', nombre: 'Todo' },
   { id: 'casa', nombre: 'La casa' },
   { id: 'habitaciones', nombre: 'Habitaciones' },
+  { id: 'banos', nombre: 'Baños' },
   { id: 'cocina', nombre: 'Cocina' },
   { id: 'entorno', nombre: 'Puerto Cisnes' },
 ];
