@@ -1,0 +1,146 @@
+[
+  {
+    "nombre": "exterior",
+    "orig": "IMG_2357",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAADwBACdASoYABIAPu1irFAppSQisBgIATAdiWMAxN9qUB+Mlb3mW5LVKPcc4LHzR8AA/uCrZrsmAozKxtS/YM7NwEltveTThR7TxSgD2S5l0cOa1I5acnvYORU8ePkteNobIu0SHtOYjXDnnO3voExfPoEcPzTw6tb5xKartgA="
+  },
+  {
+    "nombre": "pieza-doble-1",
+    "orig": "IMG_4099",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwBACdASoYABIAPu1mrE+ppSQiMBgIATAdiUAXYAGPT7t76FFrJv76clf+q9MUKdAA/d43VqiTqfksW7jXM+xl++n6vGJWkW5ipK7lmy5OFHxUvdx4gOHw9eiXIU6IkM45v+y60NCBCYFlW4VLVHl8x5nSzhoDth9VP4AA"
+  },
+  {
+    "nombre": "pieza-doble-2",
+    "orig": "IMG_4102",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBQCdASoYABIAPu1iqE2ppaOiMBgMATAdiUATpmOQhAJd+rLrocIE10EX6DtJ59ahB4AA/sPxRhRKf/tuyHtYYdqH2KGE1kIbzuRwqJzW/FVMUjsBR4E0YR78+LoJ5Qk3OaAkMTQb2QIOs01+Csyqp150tNzEkOBEQpAsXtgnOXkQ5SgNt/UE5r6va5aRQttAAA=="
+  },
+  {
+    "nombre": "pieza-doble-3",
+    "orig": "IMG_1677",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBQCdASoYABIAPu1kq06ppaQiKA1RMB2JQBUip3AcbPUwKz9P1R6ePvgpGssB2d4AAP7r/nyGQ4yyFYf4oLiY0NyhFymXm7pdyOOCdJtdvGVfDduGvLVQbhWnc5M0ApwO1eSXyjgHfQbLoj6qEc8Z6RkNGhVxbZoAAA=="
+  },
+  {
+    "nombre": "pieza-individual",
+    "orig": "IMG_4108",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABwBQCdASoYABIAPu1gp06ppSMiMBgMATAdiWUAuzNVwQL4nkZLmOGzyCPTbA6TrCRgP4wAAMqkKjs2rIvjYcsjZGKm+lQTeXFcvENc5YL+rWTZtlXKUD9iQ/ZuHSWU5vzx7j6NW8xKDBOXPpYPVCyCMkpRvrKMc13eeuAigkL2CpAA"
+  },
+  {
+    "nombre": "pieza-matrimonial-1",
+    "orig": "IMG_4113",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADQBACdASoYABIAPu1irFAppSQisBgIATAdiWIAuzMvwS2wqxj6aaf69Xojz8tS8AD8f2njT3jMO00+qtMbhjlJxe8yMzXUrp/DynNnqkTSZMGNtXX3OR4AWVlV/BY/LWKQkAyO831MkHMH29rg/R5v2CX1F8AA"
+  },
+  {
+    "nombre": "pieza-matrimonial-2",
+    "orig": "IMG_4118",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBQCdASoYABIAPu1kqE2ppaOiMAgBMB2JZAC7MzRCmBtUb+R99oBeBEKLdchFSGeAAP3MZMCSFn6Zaca9PUZWXfIyOlRAeb6zjwccWx0G1tILbqVL+jLU/BdduwjKV2A32rTIpBOpFSZlfEaLXrNTE2wiPgfb/5e3YUFi8Q4c4av/2gAAAA=="
+  },
+  {
+    "nombre": "comedor",
+    "orig": "IMG_2360",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAADQBACdASoYABIAPuVeqE2pJSQiMAwBIByJQBOgAlQnUTHuA3F+uhAkPU6mRt4+AADJ30svQcWb9S5XBISE+53iKPQwT/3owI42dmHCsjX6V9hZVXL2GnxmPY1OdQUA9wx3mCD4eKI/a1u01IX1KQ0KnkAKAAAA"
+  },
+  {
+    "nombre": "bistec-a-lo-pobre",
+    "orig": "IMG_1797",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAADwBQCdASoYACAAPu1oq08ppiOiMBgIATAdiWYAxvQvoPBX+Ji0EAgbzjfvs3S2wPeG5nPKIIlSwAD9xTcASIzTQsLDqiS6+0X+6OJEuw25xHNPttFrmLnZ+fq4L5ymkzRIAF/CY9Ln8OFFzphGFVaa9Hvs7H0X/I31QK2GTKo2/3iBP4AT4dLsFb1GP8WcGfXY8RXVb5yIxybmYTOwuC09VehxuAAA"
+  },
+  {
+    "nombre": "carne-con-pure",
+    "orig": "IMG_2221",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBgCdASoYACAAPu1orlCppaQiqAqpMB2JZgC06DQ36Wz23LjEkDstOBLz1Ku3BOqAMpvcWKMKmQAA8dvkuIm9/IsGtKZv8lj3JIGcMAB8QwnjIs/Dk1R+zQgE/yK4HFh4yV/Fim9c28oz+mpAvgd42NDmYUYIXjaF91O51MK5FY93mxydFwcdTaIpRY6yfE5gAA=="
+  },
+  {
+    "nombre": "cazuela",
+    "orig": "IMG_1996",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAACwBQCdASoYACAAPt1WpU2opKOiN/qoARAbiWoAnTLfCBJkSW8eSkXaueOUAfU2LgyI7uQ0lAAAzgE9UoeFCo5f+W9Aff6QOZAooxbU5qFCQPcGSc/cI9/eSXm0lyoMu5dhdVRD+H34P9ha4HyXvCdTibt2SSP4jdPMhRGS8wTlLVRWxUk7sBRsPItLrM4xydNU10mV00u4T1DgDkpNVfRHbP4IMj9GIteiXAE4DEfZHhY9e+3AgZ4MAP4FrBcudEgAAA=="
+  },
+  {
+    "nombre": "pasta-casera",
+    "orig": "IMG_1953",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRrgAAABXRUJQVlA4IKwAAADQBQCdASoYACAAPtFWoU2oJSMiN+gBABoJZAC7MoAD/D9eP1pYdzDJhE4rpIxmxNe4V+LR9ajAAP7A0N2CeM84E1HEPnAHnJlbwlMVtSjUJmA6tuMHSZLhTVW0adoHDJEl2vBznL2kQO6bLNZLoKpeBnpVR2id2MMPWU+WoA8TD4Rlv6X5OPm2Npi0Uul6vdzimuLp0d1cmmBRaOlPXByUQtE8hwlhO4FNZ0AA"
+  },
+  {
+    "nombre": "gratinado-en-greda",
+    "orig": "IMG_2213",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAABQBQCdASoYACAAPuFeqU2opSQiMAwBEBwJbAC7MxyBeIAGtPWCN1kscg+rdla9tgUrhwAA/u995SFD1P/ziX75PwFzxeIAZoDao7HT7gcgQV7Bkbt/L5pwPxnMj68SvW1Daby8XeVUmjkcrYZra7mTw6cVUFHZF7N/efW7dFK9Ib0XbTfpGzTHztWSgoW43LkAAA=="
+  },
+  {
+    "nombre": "sandwich",
+    "orig": "IMG_1704",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAACwBQCdASoYACAAPu1qrlCppaQiqAqpMB2JZACdMoAKQ3d5oVbhiroGo/sKguFTXvGG9DS5ykAA/ZbIxZKaN13eW+n/FXrt/Jup1MVdZTfrtdsVt0BpuwSUmutO1KiwVvyrQYcYVPzuEzCaowI7ZDhhYHjjD8RqrPRlA67/yj2ylnL4RMIopWvdHY1TF09TlXy94Ln+d9cX6pfxKgkC0AAA"
+  },
+  {
+    "nombre": "hamburguesa",
+    "orig": "IMG_1775",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADwBACdASoYACAAPu1mq0+ppSOiMBgIATAdiWYAtOhpXxN0QsNps636EgRHjbNymKAA/u/KHqS/S6aoWPFymEHIJKHk+e2jkuTfUmuNP9WeAhcGcPt5EuxKD0snK3BS+//w+68dX+dauToCuZtz4P0wjXyr/0s9Nbs17mALJAvDRD3mr91fAWbUbIAAAA=="
+  },
+  {
+    "nombre": "pizza-salame",
+    "orig": "IMG_1841",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRrwAAABXRUJQVlA4ILAAAADwBQCdASoYACAAPu1oqk8ppiOiMBgIATAdiWYAnTKDKpjmmbkW+APBzmUbdshbJ1jWxDiyoUy8IAD+JQd1Fx7SrS9f3KdaI0ZInGhMkywv1pq2qJK0uMftUn8gwCsYLu+hhN5reD7H3OCykUsP3lZZY+yt9DlmQ/5594DnUKDeemz6qOPk2Iob8rwYIs7a5a0pvgRT3QqQw4GkEMvGA8qI/bXcFM2XGJ7Q8XNdoIAAAA=="
+  },
+  {
+    "nombre": "pizza-horno",
+    "orig": "IMG_2053",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAABQBQCdASoYACAAPuFgqE2opaQiMAwBEBwJZgC7MoMrZEJfYQXvWFGcWpCIX4JApdDgwXAA9ptgmPdkQ5PM/D+4E35OE528a832ZvleBgn3RANdALKL4P0aDEb4EkOWgROk34GuE6NWA7sTcGs3tU7J0mRI2R8U8y6gR9xE0Sc+NTd7ueKdZloUfWGKVX1EAAA="
+  },
+  {
+    "nombre": "pizzas-para-llevar",
+    "orig": "IMG_1884",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAACwBQCdASoYACAAPu1mq06ppaQiKA1RMB2JbACdMoR497pwgAho/zfXP85LwQHE+zHiWp7N8KwA7Rx3WDgy7NAamv1x4bj5nUeHHnrByBHMZJlxvfMGfN6L+ziSquxWxeao8Dmwd4cLAW7I1WxPj3U11ba6Mf5fPyPDmTMsvhCCyCGREz/uADgRF9jjMDp2DoCVxVqBCVcyHLjcaOivxzFyjJVo67Ffn1yp51dQ5IzAAAAA"
+  },
+  {
+    "nombre": "pizza-detalle",
+    "orig": "IMG_1848",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAACwBQCdASoYACAAPu1aqE2ppKOiN/VYATAdiWoAnTLfBM4P7BxeTmFamdfdhSIf8U6HRxmj38AAqO+707uzoyoKj8PfCLQ+XMvi3Dxgmcjb3eYfc/RAR5huA0/4E/FwK32fHDbrPCMzAWqRpCKWPsaV03gKMqLJ9eaqS9qVCbhd+Ax2LH9jXJc5eyk0BaF6Q4DP996N67ij/+EUlsFjksu1OfIUAA=="
+  },
+  {
+    "nombre": "cheesecake-maracuya",
+    "orig": "IMG_2677",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAAAQBQCdASoYACAAPu1eqU4ppKOiMBgMATAdiWwAuzMOh6Q6qjynz+RrVNfStvzZ+8gAAPcLR5baNn1bHxWqSU+a4xdq2vC9Rd+hG5usNdV0nrOY9Hox/eiKCS7sl/UBpxiEQYV1SK+a6yj/SbJUJP8s8ma6PStAzhE8Hyq0R1AXJ9gQRJIntZEeOVdb/kwl8mAikFjwAAA="
+  },
+  {
+    "nombre": "cheesecake-maracuya-2",
+    "orig": "IMG_2681",
+    "vertical": false,
+    "lqip": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAwBQCdASoYABIAPu1grFCppKQisBgIATAdiWYAnTLVOMAU6NYFDdj4+nSYJRhqKkS6AAD3XdTLzVsdEr+SfsPNXMEsPyuUSLUiR2993//0zimdUwLZV1klgfWX5cv7CpHTUXkNwppsY4wjhBWdEesl2oaOHzeIa1/PagtZhcygq1oZTEI7Q77NlPDbIAAA"
+  },
+  {
+    "nombre": "postre-limon",
+    "orig": "IMG_2279",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAwBQCdASoYACAAPu1eqE4ppKOiMBgMATAdiUAYmwr7o26vaiwizcQRwOraC8g+BbPjAAD+uQ2ZM87ui58r+pRJs6eFOUzjSYsH9oYgLXxeogDIjmhu7vQTnUYMpbbzJ5y9QduVh4Rl47PIl1hOJpf3UdKJtggj1VDnJdBP5D5aUgUmksAAAA=="
+  },
+  {
+    "nombre": "postre-casero",
+    "orig": "IMG_2788",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABwBQCdASoYACAAPu1osFCppaSiqAqpMB2JYgC7M2czGOazSb5Uff3g7R2NUq23JEUKs9AAAP5X3XZHGU7kVc6na3FHlx/cEuqd/afNURy/qO5CeATeufqLpdhzmh8KchBwbEYV6xxDWFbhMXowa6GyF+RwieXwIR8X6uikfZLsmxIiV29ENBo9ub+YhGSMW9GecML1+ovbGbGjsgAAAA=="
+  },
+  {
+    "nombre": "postres-para-llevar",
+    "orig": "IMG_2816",
+    "vertical": true,
+    "lqip": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAADwBACdASoYACAAPu1oqVAppiOiqA1RMB2JYgC7AEbvr2jlEjcrwtn+UcJ5d115KgAA23iD5t2M+2WJuvz9gDBOZ+nAi+oABGYrPdpSj2efcVUyGKN9nIo5+RqWKOgsvlrfLKcxpI+VByLjf4+lgX9KNT55IIwou7KSGqgvepdykijW4QlrNomMlhdlN0YnM9nxQfb2DiAAAA=="
+  }
+]

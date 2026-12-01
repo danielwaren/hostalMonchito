@@ -1,0 +1,44 @@
+---
+// Cabecera fija: logo a la izquierda; secciones, modo claro/oscuro, ingreso y botón
+// de acción a la derecha. Transparente sobre la portada y sólida al bajar.
+// Las redes (WhatsApp, Instagram, Airbnb) van aparte, en la caja vertical (Flotante.astro).
+interface Enlace { href: string; texto: string; externo?: boolean }
+interface Props {
+  inicio?: string;
+  enlaces: Enlace[];
+  menu: Enlace[];
+  accion: Enlace;
+}
+const { inicio = '/', enlaces, menu, accion } = Astro.props;
+const externo = (e: Enlace) => (e.externo ? { target: '_blank', rel: 'noopener noreferrer' } : {});
+---
+<header class="e-cab" data-cab>
+  <a class="e-logo" href={inicio} aria-label="Hostal El Monchito, inicio">
+    <img class="e-logo-sello" src="/img/marca/logo-96.webp" srcset="/img/marca/logo-96.webp 1x, /img/marca/logo-192.webp 2x" alt="" width="48" height="48" />
+    <span class="e-logo-txt"><span class="e-logo-nombre">El Monchito</span><span class="e-logo-sub">Hostal · Restaurante</span></span>
+  </a>
+  <div class="e-cab-der">
+    <nav class="e-cab-nav" aria-label="Secciones">
+      {enlaces.map((e) => <a href={e.href} {...externo(e)}>{e.texto}</a>)}
+    </nav>
+    <div class="e-cab-acciones">
+      <button class="e-tema" type="button" data-tema-btn aria-label="Cambiar a modo oscuro">
+        <svg class="e-tema-luna" aria-hidden="true"><use href="#i-luna" /></svg>
+        <svg class="e-tema-sol" aria-hidden="true"><use href="#i-sol" /></svg>
+      </button>
+      <!-- Ingreso al panel de administración (protegido, solo con Google) -->
+      <a class="e-ingresar" href="/login" aria-label="Ingresar al panel de administración">
+        <svg aria-hidden="true"><use href="#i-usuario" /></svg><span>Ingresar</span>
+      </a>
+      <a class="e-btn e-btn-acento e-btn-chico" href={accion.href} {...externo(accion)}>{accion.texto}</a>
+      <button class="e-menu-btn" type="button" aria-expanded="false" aria-controls="e-menu" data-menu-btn>
+        <span class="e-menu-ico" aria-hidden="true"></span><span class="e-oculto">Menú</span>
+      </button>
+    </div>
+  </div>
+</header>
+<nav id="e-menu" class="e-menu" aria-label="Menú" data-menu hidden>
+  {menu.map((e) => <a href={e.href} {...externo(e)}>{e.texto}</a>)}
+  <a class="e-btn e-btn-acento" href={accion.href} {...externo(accion)}>{accion.texto}</a>
+  <a class="e-ingresar e-ingresar-menu" href="/login"><svg aria-hidden="true"><use href="#i-usuario" /></svg><span>Ingresar</span></a>
+</nav>

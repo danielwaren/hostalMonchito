@@ -1,85 +1,269 @@
 ---
-import BlogSection from "../components/landing/BlogSection.astro";
-import Services from "../components/landing/Services.astro";
-import Testimonios from "../components/landing/Testimonios.astro";
-import About from "../components/landing/About.astro";
-import Footer from "../components/landing/Footer.astro";
-import SocialSidebar from "../../src/components/landing/SocialSidebar.astro";
-import Whatsapp from "../components/landing/Whatsapp.astro";
-import Hero from "../components/landing/Hero.astro";
-import Navbar from "../components/landing/Navbar.astro";
-import BaseHead from "../components/landing/BaseHead.astro";
-import Gallery from "../components/landing/Gallery.astro";
-import FAQ from "../components/landing/FAQ.astro";
+// Portada — dirección "ejecutiva moderna" (referencias de Daniel: NILS am See,
+// The Vineyard y "Discover Greece"). Comparte diseño con /empresas:
+// src/styles/ejecutivo.css, src/scripts/ejecutivo.ts y src/components/ejecutivo/.
+// Solo datos confirmados por Daniel (prospeccion-monchito/CLAUDE.md §1):
+// sin calefacción en las habitaciones, sin mariscos, sin precios, sin estrellas.
+import BaseHead from '../components/landing/BaseHead.astro';
+import Flotante from '../components/ejecutivo/Flotante.astro';
+import Recursos from '../components/ejecutivo/Recursos.astro';
+import Iconos from '../components/ejecutivo/Iconos.astro';
+import Cabecera from '../components/ejecutivo/Cabecera.astro';
+import Portada from '../components/ejecutivo/Portada.astro';
+import Dueto from '../components/ejecutivo/Dueto.astro';
+import Clima from '../components/ejecutivo/Clima.astro';
+import Galeria from '../components/ejecutivo/Galeria.astro';
+import Pie from '../components/ejecutivo/Pie.astro';
+import { SITIO, AIRBNB, foto, comedorGente, waTexto, pad } from '../data/sitio';
 import '../styles/globals.css';
+import '../styles/ejecutivo.css';
+
+const portada = [
+  { ...foto('exterior'), titulo: 'La casa', alt: 'Fachada del Hostal El Monchito en Puerto Cisnes, con el letrero del restaurante' },
+  { ...comedorGente, titulo: 'El comedor', alt: 'Comedor del hostal con huéspedes almorzando' },
+  { ...foto('pieza-doble-1'), titulo: 'Habitaciones', alt: 'Habitación doble con dos camas y techo de vigas a la vista' },
+  { ...foto('cazuela'), titulo: 'La cocina', alt: 'Cazuela casera servida en plato hondo' },
+  { ...foto('pieza-matrimonial-2'), titulo: 'Habitaciones', alt: 'Habitación doble con cama de dos plazas y escritorio' },
+];
+
+const habitaciones = [
+  { f: foto('pieza-doble-1'), alt: 'Habitación doble con dos camas de una plaza' },
+  { f: foto('pieza-individual'), alt: 'Habitación individual con escritorio y televisor' },
+  { f: foto('pieza-matrimonial-2'), alt: 'Habitación doble con cama de dos plazas' },
+  { f: foto('pieza-doble-3'), alt: 'Habitación doble con techo de madera' },
+  { f: foto('pieza-doble-2'), alt: 'Habitación doble con dos camas y velador al medio' },
+];
+
+const platos = [
+  { f: foto('bistec-a-lo-pobre'), alt: 'Bistec a lo pobre' },
+  { f: foto('cazuela'), alt: 'Cazuela' },
+  { f: foto('carne-con-pure'), alt: 'Carne a la plancha con puré' },
+  { f: foto('pasta-casera'), alt: 'Pasta fresca hecha en casa' },
+  { f: foto('pizza-salame'), alt: 'Pizza de salame' },
+  { f: foto('cheesecake-maracuya'), alt: 'Cheesecake de maracuyá' },
+];
+
+const resenas = [
+  { texto: 'Estuvimos hace 3 años, y volvimos por que nos encanta quedarnos en este lugar. Muy rica la comida casera. Y los dueños sin muy amables. Se los recomiendo.', nombre: 'Tamara Casco', lugar: 'Puerto Cisnes' },
+  { texto: 'Fui con mi hija de 6 años. Disfrutamos del lugar, comida fresca, sabores caseros y la atención es como estar en familia. Muy amables con la niñez, lo que hace que las familias nos sintamos cómodas en el lugar. Lo recomiendo, porque cuando volvamos a Cisnes, vamos directo a disfrutar de Hostal Monchito', nombre: 'Monserrat Arratia', lugar: 'Quillón' },
+  { texto: 'Excelente la atención y la comida muy rica 😋 👌 👏 además muy económico, lastima que voy de paso si no me alejaba acá con el combo completo de alojamiento, desayuno, almuerzo y cena.', nombre: 'Diego Jérez', lugar: 'Coyhaique' },
+];
+
+const preguntas = [
+  { p: '¿Ofrecen convenios para empresas en Puerto Cisnes?', r: 'Sí. Hacemos convenios de alojamiento y alimentación con facturación mensual, cupos coordinados y adaptación a turnos rotativos, incluido el 14×14. También preparamos colaciones para llevar a faena.', enlace: { href: '/empresas', texto: 'Convenios para empresas' } },
+  { p: '¿Trabajan con organismos públicos?', r: 'Sí. Tenemos experiencia en contratos de alimentación con organismos públicos de la Región de Aysén.' },
+  { p: '¿Qué incluye la pensión completa?', r: 'Alojamiento en habitación individual o doble, más desayuno, almuerzo y cena.' },
+  { p: '¿Las habitaciones tienen baño privado?', r: 'No. Tenemos cuatro habitaciones individuales y tres dobles, todas con wifi y televisor, y los baños son compartidos.' },
+  { p: '¿El restaurante atiende a público general?', r: 'Sí, a huéspedes y a público general. Hay menú del día con pan amasado y jugo, y una carta con pescados, carnes y platos vegetarianos, además de pizzas, sándwiches y postres para servir o para llevar. Los eventos privados se hacen con reserva.', enlace: { href: '/carta', texto: 'Ver la carta' } },
+  { p: '¿Emiten factura?', r: 'Sí, emitimos factura.' },
+  { p: '¿Reciben grupos que viajan en bus por la Carretera Austral?', r: 'Sí, con reserva. El comedor recibe a 40 personas sentadas. Cuéntenos cuántos son y a qué hora pasan por Puerto Cisnes, camino al Parque Nacional Queulat o a Puyuhuapi.' },
+  { p: '¿Cómo reservo?', r: 'Por WhatsApp al +56 9 6224 9178, por Airbnb o al correo hostalmonchito2023@gmail.com. Indíquenos las fechas y el número de personas.' },
+  { p: '¿Dónde están?', r: 'En Aguada de Dolores 01, Puerto Cisnes, Región de Aysén, sobre la Carretera Austral.', enlace: { href: '/blog/como-llegar-a-cisnes', texto: 'Cómo llegar a Puerto Cisnes' } },
+];
+
+// Guías del blog
+const modulos = import.meta.glob('./blog/*.md', { eager: true }) as Record<string, any>;
+const todas = Object.entries(modulos).map(([ruta, m]) => {
+  const slug = ruta.replace('./blog/', '').replace('.md', '');
+  return { slug, url: m.url ?? `/blog/${slug}`, titulo: m.frontmatter?.title ?? '', imagen: m.frontmatter?.image ?? '', fecha: m.frontmatter?.dateISO ?? '' };
+});
+const elegidas = ['que-hacer', 'parque-queulat-puerto-cisnes', 'como-llegar-a-cisnes'];
+const guias = [
+  ...elegidas.map((s) => todas.find((g) => g.slug === s)).filter(Boolean),
+  ...todas.filter((g) => !elegidas.includes(g.slug)).sort((a, b) => b.fecha.localeCompare(a.fecha)),
+].slice(0, 3) as typeof todas;
+
+const RESERVAR = waTexto('Hola, quisiera reservar una habitación. Somos __ personas, del __ al __.');
+
+// Preguntas frecuentes como datos estructurados (las mismas que se ven en pantalla).
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  '@id': `${SITIO}/#preguntas`,
+  mainEntity: preguntas.map((q) => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.r } })),
+};
 ---
 
 <!doctype html>
-<html lang="es-CL" class="scroll-smooth">
-  <head>
-    <BaseHead />
-  </head>
+<html lang="es-CL">
+<head>
+  <BaseHead
+    title="Hostal en Puerto Cisnes con pensión completa y restaurante | El Monchito"
+    description="Hostal y restaurante en Puerto Cisnes, Carretera Austral: habitaciones con wifi y TV, pensión completa, menú del día y convenios para empresas y contratistas."
+    image={`${SITIO}${portada[0].grande}`}
+    keywords="hostal Puerto Cisnes, hospedaje Puerto Cisnes, alojamiento Puerto Cisnes, dónde dormir en Puerto Cisnes, pensión completa Puerto Cisnes, restaurante Puerto Cisnes, almuerzo Carretera Austral, hostal cerca del Parque Queulat, alojamiento trabajadores Aysén, convenios empresas Puerto Cisnes"
+    fuentesClasicas={false}
+  />
+  <Recursos />
+  <script type="application/ld+json" set:html={JSON.stringify(datos)} />
+  <link rel="preload" as="image" imagesrcset={portada[0].srcset} imagesizes="100vw" />
+</head>
 
-  <body class="bg-ink text-cloud font-sans overflow-x-hidden leading-relaxed">
-    
-    <Navbar />
+<body class="e">
+  <a class="e-saltar" href="#about">Saltar al contenido</a>
+  <Iconos />
+  <Cabecera
+    inicio="#hero"
+    enlaces={[{ href: '#services', texto: 'Habitaciones' }, { href: '#restaurante', texto: 'Restaurante' }, { href: '/empresas', texto: 'Empresas' }, { href: '#gallery', texto: 'Galería' }, { href: '#footer', texto: 'Contacto' }]}
+    menu={[{ href: '#services', texto: 'Habitaciones' }, { href: '#restaurante', texto: 'Restaurante' }, { href: '/empresas', texto: 'Empresas' }, { href: '#gallery', texto: 'Galería' }, { href: '#entorno', texto: 'Puerto Cisnes' }, { href: '#faq', texto: 'Preguntas' }, { href: '#footer', texto: 'Contacto' }]}
+    accion={{ href: RESERVAR, texto: 'Reservar', externo: true }}
+  />
 
-    <Hero />
+  <main>
+    <Portada diapos={portada} lugar="Puerto Cisnes · Región de Aysén" titulo="Hospedaje y alimentación en Puerto Cisnes" bajada="Hostal y restaurante sobre la Carretera Austral" />
 
-    <About />
+    <!-- Presentación -->
+    <section id="about" class="e-presenta" aria-labelledby="e-presenta-t">
+      <h2 id="e-presenta-t" class="e-h2 e-aparece">Más de 12 años recibiendo a quienes llegan a Puerto Cisnes</h2>
+      <div class="e-presenta-txt e-aparece">
+        <p>El Hostal El Monchito ofrece hospedaje y alimentación en Puerto Cisnes, Región de Aysén, sobre la Carretera Austral. Recibimos a turistas que recorren la ruta, a trabajadores del rubro acuícola y de obras, y a funcionarios públicos.</p>
+        <p>Contamos con cuatro habitaciones individuales y tres dobles, pensión completa y un restaurante abierto al público. Para las empresas ofrecemos convenios con facturación mensual.</p>
+      </div>
+      <ul class="e-rasgos">
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34h36M8 34V18h32v16M14 18v-5h20v5M6 38v-4M42 38v-4" /><path d="M14 26h8v-4h-8z" /></svg>
+          <span>Habitaciones individuales y dobles</span>
+        </li>
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 20c9-8 23-8 32 0M13 25c6-5 16-5 22 0M18 30c3-2.5 9-2.5 12 0" /><circle cx="24" cy="35" r="2" /></svg>
+          <span>Wifi y televisor en todas</span>
+        </li>
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="11" /><circle cx="24" cy="26" r="6" /><path d="M7 12v12M10 12v12M7 18h3M8.5 24v14M41 12c-3 3-3 9 0 12v14" /></svg>
+          <span>Desayuno, almuerzo y cena</span>
+        </li>
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h18l8 8v28H12z" /><path d="M30 6v8h8M18 22h14M18 28h14M18 34h9" /></svg>
+          <span>Factura y convenios para empresas</span>
+        </li>
+      </ul>
+    </section>
 
-    <Services />
+    <Dueto id="services" titulo="Habitaciones" fotos={habitaciones} etiqueta="Fotos de las habitaciones">
+      <p class="e-aparece">Cuatro habitaciones individuales y tres dobles, con camas de una o de dos plazas. Todas tienen wifi y televisor; los baños son compartidos.</p>
+      <dl class="e-ficha e-aparece">
+        <div><dt>Individuales</dt><dd>4</dd></div>
+        <div><dt>Dobles</dt><dd>3</dd></div>
+        <div><dt>Baños</dt><dd>Compartidos</dd></div>
+        <div><dt>Alimentación</dt><dd>Pensión completa</dd></div>
+      </dl>
+      <div class="e-acciones e-aparece">
+        <a class="e-btn e-btn-tinta" href={waTexto('Hola, quisiera consultar disponibilidad de habitaciones para estas fechas: ')} target="_blank" rel="noopener noreferrer">Consultar disponibilidad</a>
+        <a class="e-enlace e-enlace-ico" href={AIRBNB} target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-airbnb" /></svg>Ver en Airbnb</a>
+      </div>
+    </Dueto>
 
-    <Gallery />
+    <Dueto id="restaurante" titulo="Restaurante" fotos={platos} etiqueta="Fotos de la cocina" inverso>
+      <p class="e-aparece">Desayuno, almuerzo y cena para huéspedes y público general. El menú del día incluye pan amasado y jugo. En la carta hay pescados, carnes y platos vegetarianos, además de pizzas, sándwiches y postres de la casa, para servir o para llevar.</p>
+      <dl class="e-ficha e-aparece">
+        <div><dt>Comedor</dt><dd>40 personas</dd></div>
+        <div><dt>Calefacción</dt><dd>A pellet</dd></div>
+        <div><dt>Para faena</dt><dd>Colaciones</dd></div>
+        <div><dt>Eventos</dt><dd>Con reserva</dd></div>
+      </dl>
+      <div class="e-acciones e-aparece">
+        <a class="e-btn e-btn-tinta" href="/carta">Ver la carta</a>
+        <a class="e-enlace" href={waTexto('Hola, quisiera consultar por el menú del día.')} target="_blank" rel="noopener noreferrer">Consultar por WhatsApp</a>
+      </div>
+    </Dueto>
 
-    <FAQ />
+    <!-- Empresas: foto de fondo + clima -->
+    <section id="convenios" class="e-empresas" aria-labelledby="e-emp-t">
+      <div class="e-empresas-fondo" aria-hidden="true">
+        <img src="/img/home/cisnes-aereo-1024.webp" alt="" loading="lazy" decoding="async" width="1024" height="583" />
+      </div>
+      <div class="e-empresas-contenido">
+        <div class="e-empresas-txt">
+          <h2 id="e-emp-t" class="e-h2 e-aparece">Convenios para empresas</h2>
+          <p class="e-aparece">Alojamiento y alimentación para equipos de trabajo del rubro acuícola, como buceo, ROV y redes, para contratistas de obras y para organismos públicos. <a class="e-enlace e-enlace-claro" href="/empresas#rubros">Ver los rubros</a></p>
+          <ul class="e-empresas-lista">
+            <li class="e-aparece"><strong>Facturación mensual</strong><span>Un solo documento por período, con factura.</span></li>
+            <li class="e-aparece"><strong>Turnos rotativos</strong><span>Cupos coordinados, incluido el sistema 14×14.</span></li>
+            <li class="e-aparece"><strong>Colaciones para faena</strong><span>Preparadas para llevar al centro de cultivo o a la obra.</span></li>
+            <li class="e-aparece"><strong>Atención 24/7</strong><span>Coordinación administrativa a cualquier hora.</span></li>
+          </ul>
+          <div class="e-acciones e-aparece">
+            <a class="e-btn e-btn-claro" href="/empresas">Ver convenios para empresas</a>
+            <a class="e-enlace e-enlace-claro" href={waTexto('Hola, les escribo por un convenio de alojamiento y alimentación para mi empresa.')} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+          </div>
+        </div>
+        <Clima />
+      </div>
+    </section>
 
-    <BlogSection />
+    <Galeria />
 
-    <Testimonios />
+    <!-- Opiniones -->
+    <section id="testimonials" class="e-opiniones" aria-labelledby="e-op-t" data-carrusel data-auto="9000">
+      <h2 id="e-op-t" class="e-h2 e-aparece">Opiniones de huéspedes</h2>
+      <div class="e-opiniones-lista">
+        {resenas.map((r, i) => (
+          <figure class:list={['e-diapo', 'e-opinion', { 'es-activa': i === 0 }]} data-diapo>
+            <blockquote><p>{r.texto}</p></blockquote>
+            <figcaption>{r.nombre} · {r.lugar}<span>Reseña en Google</span></figcaption>
+          </figure>
+        ))}
+      </div>
+      <div class="e-opiniones-nav">
+        <button type="button" class="e-flecha" data-prev aria-label="Opinión anterior"><svg aria-hidden="true"><use href="#i-izq" /></svg></button>
+        <span class="e-dueto-cuenta" aria-hidden="true"><span data-n>01</span> / {pad(resenas.length)}</span>
+        <button type="button" class="e-flecha" data-next aria-label="Opinión siguiente"><svg aria-hidden="true"><use href="#i-der" /></svg></button>
+      </div>
+    </section>
 
-    <Footer />
+    <!-- Puerto Cisnes -->
+    <section id="entorno" class="e-entorno" aria-labelledby="e-ent-t">
+      <div class="e-entorno-marco e-aparece-foto">
+        <figure class="e-entorno-foto">
+          <img src="/img/home/cisnes-aereo-1024.webp" srcset="/img/home/cisnes-aereo-700.webp 700w, /img/home/cisnes-aereo-1024.webp 1024w" sizes="100vw"
+            alt="Vista aérea de Puerto Cisnes junto al canal Puyuhuapi, con los cerros detrás" loading="lazy" decoding="async" width="1024" height="583" />
+        </figure>
+        <div class="e-entorno-txt">
+          <h2 id="e-ent-t" class="e-h2">Puerto Cisnes</h2>
+          <p>A orillas del canal Puyuhuapi, sobre la Carretera Austral, en la Región de Aysén. Un punto de llegada para quienes trabajan en la zona y de paso para quienes recorren la ruta hacia el Parque Nacional Queulat.</p>
+        </div>
+      </div>
+    </section>
 
-    <Whatsapp />
+    <section id="blog" class="e-guias" aria-labelledby="e-guias-t">
+      <div class="e-guias-cab">
+        <h2 id="e-guias-t" class="e-h3 e-aparece">Guías para su visita</h2>
+        <a class="e-enlace e-aparece" href="/blog">Ver todas</a>
+      </div>
+      <ul class="e-guias-lista">
+        {guias.map((g) => (
+          <li class="e-aparece">
+            <a class="e-guia" href={g.url}>
+              {g.imagen && <span class="e-guia-img"><img src={g.imagen} alt="" loading="lazy" decoding="async" width="480" height="360" /></span>}
+              <span class="e-guia-t">{g.titulo}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
 
-    <SocialSidebar />
+    <!-- Preguntas -->
+    <section id="faq" class="e-faq" aria-labelledby="e-faq-t">
+      <h2 id="e-faq-t" class="e-h2 e-aparece">Preguntas frecuentes</h2>
+      <div class="e-faq-lista">
+        {preguntas.map((q) => (
+          <details class="e-pregunta">
+            <summary><span>{q.p}</span><span class="e-mas" aria-hidden="true"></span></summary>
+            <div class="e-respuesta">
+              <p>{q.r}</p>
+              {q.enlace && <p><a class="e-enlace" href={q.enlace.href}>{q.enlace.texto}</a></p>}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  </main>
 
-    <!-- ===== GALLERY RESPONSIVE (mobile override) ===== -->
-    <style>
-      /* Navbar scrolled state — Tailwind no puede manejar estado JS dinámico */
-      #navbar.scrolled {
-        background: rgba(20, 20, 18, 0.88);
-        backdrop-filter: blur(20px) saturate(180%);
-        -webkit-backdrop-filter: blur(20px) saturate(180%);
-        padding-top: 1rem;
-        padding-bottom: 1rem;
-        box-shadow:
-          0 1px 0 rgba(255, 255, 255, 0.06),
-          0 8px 32px rgba(0, 0, 0, 0.4);
-      }
+  <Pie />
+  <Flotante />
 
-      /* Mobile menu open */
-      #mobile-menu.open {
-        display: flex;
-        animation: float-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-      }
-
-      /* Safe area insets */
-      @supports (padding: max(0px)) {
-        #navbar {
-          padding-left: max(2.5rem, env(safe-area-inset-left));
-          padding-right: max(2.5rem, env(safe-area-inset-right));
-        }
-        #wa-float {
-          right: max(2rem, env(safe-area-inset-right));
-          bottom: max(2rem, env(safe-area-inset-bottom));
-        }
-        footer .max-w-\[1160px\]:last-child {
-          padding-left: max(1.25rem, env(safe-area-inset-left));
-          padding-right: max(1.25rem, env(safe-area-inset-right));
-          padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
-        }
-      }
-    </style>
-  </body>
+  <script>
+    import '../scripts/ejecutivo';
+  </script>
+</body>
 </html>

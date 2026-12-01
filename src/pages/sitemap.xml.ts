@@ -11,6 +11,7 @@ const PAGINAS: { ruta: string; prioridad: string; frecuencia: string }[] = [
   { ruta: "/hospedaje-puerto-cisnes", prioridad: "0.9", frecuencia: "monthly" },
   { ruta: "/Contacto", prioridad: "0.8", frecuencia: "monthly" },
   { ruta: "/carta", prioridad: "0.7", frecuencia: "monthly" },
+  { ruta: "/empresas", prioridad: "0.8", frecuencia: "monthly" },
   { ruta: "/blog", prioridad: "0.6", frecuencia: "weekly" },
   { ruta: "/blog/hospedaje-puerto-cisnes", prioridad: "0.8", frecuencia: "monthly" },
   { ruta: "/blog/como-llegar-a-cisnes", prioridad: "0.7", frecuencia: "monthly" },

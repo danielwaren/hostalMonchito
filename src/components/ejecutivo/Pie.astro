@@ -1,0 +1,38 @@
+---
+// Pie de página: logo, dirección, contacto, redes y mapa.
+import { AIRBNB, CORREO, INSTAGRAM, MAPA, MAPA_EMBED, TELEFONO, waTexto } from '../../data/sitio';
+const anio = new Date().getFullYear();
+---
+<footer id="footer" class="e-pie" aria-labelledby="e-pie-t">
+  <div class="e-pie-arriba">
+    <div class="e-pie-marca">
+      <img class="e-pie-sello" src="/img/marca/logo-192.webp" srcset="/img/marca/logo-192.webp 1x, /img/marca/logo-384.webp 2x" alt="Logo de Residencial y Restaurant Monchito" width="112" height="112" loading="lazy" />
+      <h2 id="e-pie-t" class="e-oculto">Contacto</h2>
+      <address>
+        Aguada de Dolores 01<br />Puerto Cisnes, Región de Aysén<br />Carretera Austral, Chile
+      </address>
+      <p class="e-pie-mapa"><a class="e-enlace e-enlace-claro" href={MAPA} target="_blank" rel="noopener noreferrer">Ver en Google Maps</a></p>
+    </div>
+    <div class="e-pie-contacto">
+      <p class="e-pie-etiqueta">Reservas y convenios</p>
+      <ul>
+        <li><a href={waTexto('Hola, quisiera consultar disponibilidad.')} target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-whatsapp" /></svg>{TELEFONO}</a></li>
+        <li><a href={`mailto:${CORREO}`}><svg aria-hidden="true"><use href="#i-correo" /></svg>{CORREO}</a></li>
+        <li><a href={INSTAGRAM} target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-instagram" /></svg>@hostalmonchito</a></li>
+        <li><a href={AIRBNB} target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-airbnb" /></svg>Hostal Monchito en Airbnb</a></li>
+      </ul>
+    </div>
+    <iframe class="e-mapa" title="Mapa: Hostal El Monchito en Puerto Cisnes" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src={MAPA_EMBED}></iframe>
+  </div>
+  <div class="e-pie-abajo">
+    <nav aria-label="Pie de página">
+      <a href="/">Inicio</a>
+      <a href="/empresas">Empresas</a>
+      <a href="/hospedaje-puerto-cisnes">Hospedaje</a>
+      <a href="/carta">Carta</a>
+      <a href="/blog">Guías</a>
+      <a href="/Contacto">Contacto</a>
+    </nav>
+    <p>© {anio} Hostal El Monchito · <a href="/login">Acceso</a></p>
+  </div>
+</footer>

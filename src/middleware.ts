@@ -12,6 +12,8 @@ const PUBLIC_PATHS = [
   "/Contacto",
   "/hospedaje-puerto-cisnes",
   "/carta",
+  // Página para empresas: la enlazan los correos de prospección.
+  "/empresas",
   // Lo llaman visitantes anónimos desde las páginas públicas: si se
   // protege, no se registra ninguna visita.
   "/api/track",

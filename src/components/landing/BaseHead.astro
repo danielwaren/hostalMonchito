@@ -10,6 +10,9 @@ const {
   description = "Hostal en Puerto Cisnes con pensión completa, restaurante y convenios para empresas. Alojamiento para trabajadores y turistas en la Región de Aysén.",
   image = `${SITIO}/img/logo.png`,
   url = new URL(Astro.url.pathname, SITIO).href,
+  keywords = "hostal Puerto Cisnes, hospedaje Puerto Cisnes, alojamiento Puerto Cisnes, pensión completa Puerto Cisnes, alojamiento trabajadores Aysén, hostal Carretera Austral",
+  // Las páginas con el diseño nuevo cargan sus propias fuentes (Tenor Sans + Jost).
+  fuentesClasicas = true,
 } = Astro.props;
 ---
 
@@ -28,8 +31,8 @@ const {
 <!-- GEO SEO -->
 <meta name="geo.region" content="CL-AI" />
 <meta name="geo.placename" content="Puerto Cisnes, Región de Aysén, Chile" />
-<meta name="geo.position" content="-44.725;-72.755" />
-<meta name="ICBM" content="-44.725, -72.755" />
+<meta name="geo.position" content="-44.7336;-72.6792" />
+<meta name="ICBM" content="-44.7336, -72.6792" />
 
 <meta name="language" content="Spanish" />
 <meta name="content-language" content="es-CL" />
@@ -40,7 +43,7 @@ const {
 <link rel="apple-touch-icon" href="/img/logo.png" />
 
 <!-- KEYWORDS -->
-<meta name="keywords" content="hostal Puerto Cisnes, hospedaje Puerto Cisnes, alojamiento Puerto Cisnes, pensión completa Puerto Cisnes, alojamiento trabajadores Aysén, hostal Carretera Austral" />
+<meta name="keywords" content={keywords} />
 
 <meta name="author" content="Hostal El Monchito" />
 <meta name="publisher" content="Hostal El Monchito" />
@@ -66,7 +69,7 @@ const {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://api.open-meteo.com" />
 
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+{fuentesClasicas && <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />}
 
 <!-- SCHEMA -->
 <SeoSchema />

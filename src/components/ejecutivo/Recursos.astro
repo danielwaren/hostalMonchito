@@ -1,0 +1,14 @@
+---
+// Fuentes, esquema de color y tema guardado. Va dentro del <head>, después de BaseHead.
+---
+<link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Jost:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet" />
+<meta name="color-scheme" content="light dark" />
+<script is:inline>
+  // Tema elegido antes (claro u oscuro). Sin elección, se sigue al sistema.
+  (function () {
+    try {
+      var t = localStorage.getItem('monchito-tema');
+      if (t === 'oscuro' || t === 'claro') document.documentElement.setAttribute('data-tema', t);
+    } catch (e) {}
+  })();
+</script>

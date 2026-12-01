@@ -1,0 +1,40 @@
+---
+// Galería con filtros, "Ver todas las fotos" y visor a pantalla completa.
+import { galeria, filtrosGaleria, type ItemGaleria } from '../../data/sitio';
+
+interface Props {
+  id?: string;
+  titulo?: string;
+  items?: ItemGaleria[];
+  visibles?: number;
+}
+const { id = 'gallery', titulo = 'Galería', items = galeria, visibles = 10 } = Astro.props;
+const filtros = filtrosGaleria.filter((f) => f.id === 'todo' || items.some((i) => i.cat === f.id));
+---
+<section id={id} class="e-galeria" aria-labelledby={`${id}-t`}>
+  <div class="e-galeria-cab">
+    <h2 id={`${id}-t`} class="e-h2 e-aparece">{titulo}</h2>
+    <div class="e-filtros e-aparece" role="group" aria-label="Filtrar fotos">
+      {filtros.map((f, i) => <button type="button" class="e-filtro" data-filtro={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.nombre}</button>)}
+    </div>
+  </div>
+  <ul class="e-galeria-grilla" data-grilla>
+    {items.map((g, i) => (
+      <li class:list={['e-g-item', { 'es-vertical': g.vertical }]} data-cat={g.cat} data-extra={i >= visibles ? '' : undefined} hidden={i >= visibles}>
+        <button type="button" class="e-g-boton" data-abrir={i} data-grande={g.grande} data-alt={g.alt} aria-label={`Ampliar: ${g.alt}`} style={g.lqip ? `background-image:url(${g.lqip})` : undefined}>
+          <img src={g.src} alt={g.alt} loading="lazy" decoding="async" />
+        </button>
+      </li>
+    ))}
+  </ul>
+  {items.length > visibles && <p class="e-galeria-mas"><button type="button" class="e-btn e-btn-borde" data-ver-mas>Ver todas las fotos ({items.length})</button></p>}
+  <dialog class="e-visor" data-visor aria-label="Foto ampliada">
+    <figure class="e-visor-fig">
+      <img src={items[0].grande} alt={items[0].alt} loading="lazy" data-visor-img />
+      <figcaption data-visor-pie></figcaption>
+    </figure>
+    <button type="button" class="e-visor-cerrar" data-visor-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+    <button type="button" class="e-flecha e-flecha-clara e-visor-prev" data-visor-prev aria-label="Foto anterior"><svg aria-hidden="true"><use href="#i-izq" /></svg></button>
+    <button type="button" class="e-flecha e-flecha-clara e-visor-next" data-visor-next aria-label="Foto siguiente"><svg aria-hidden="true"><use href="#i-der" /></svg></button>
+  </dialog>
+</section>

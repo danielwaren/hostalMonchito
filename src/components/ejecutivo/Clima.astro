@@ -1,0 +1,20 @@
+---
+// Clima de Puerto Cisnes en vivo (lo completa src/scripts/ejecutivo.ts con Open-Meteo).
+---
+<aside class="e-clima e-aparece" aria-labelledby="e-clima-t" data-clima>
+  <div class="e-clima-cab">
+    <h3 id="e-clima-t">Clima en Puerto Cisnes</h3>
+    <span data-clima-hora>Ahora</span>
+  </div>
+  <div class="e-clima-ahora">
+    <svg class="e-clima-ico" viewBox="0 0 24 24" aria-hidden="true" data-clima-ico><use href="#i-sol" /></svg>
+    <p class="e-clima-temp"><span data-clima-temp>–</span><span class="e-clima-grado">°C</span></p>
+    <p class="e-clima-desc" data-clima-desc>Cargando el clima…</p>
+  </div>
+  <dl class="e-clima-datos">
+    <div><dt>Viento</dt><dd data-clima-viento>–</dd></div>
+    <div><dt>Humedad</dt><dd data-clima-humedad>–</dd></div>
+  </dl>
+  <ul class="e-clima-dias" data-clima-dias aria-label="Pronóstico de los próximos días"></ul>
+  <p class="e-clima-fuente">Datos en vivo de <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+</aside>

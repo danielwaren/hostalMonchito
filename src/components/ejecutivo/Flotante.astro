@@ -1,0 +1,21 @@
+---
+// Caja vertical fija al borde derecho (centrada en la pantalla): WhatsApp, Instagram y Airbnb.
+// En el teléfono baja a la esquina inferior derecha.
+import { AIRBNB, INSTAGRAM, waTexto } from '../../data/sitio';
+
+interface Props { mensaje?: string }
+const { mensaje = 'Hola, quisiera consultar disponibilidad.' } = Astro.props;
+const redes = [
+  { href: waTexto(mensaje), nombre: 'WhatsApp', icono: 'i-whatsapp' },
+  { href: INSTAGRAM, nombre: 'Instagram', icono: 'i-instagram' },
+  { href: AIRBNB, nombre: 'Airbnb', icono: 'i-airbnb' },
+];
+---
+<aside class="e-flotante" aria-label="Contacto y redes del Hostal El Monchito">
+  {redes.map((r) => (
+    <a href={r.href} target="_blank" rel="noopener noreferrer" aria-label={r.nombre}>
+      <svg aria-hidden="true"><use href={`#${r.icono}`} /></svg>
+      <span aria-hidden="true">{r.nombre}</span>
+    </a>
+  ))}
+</aside>

@@ -20,5 +20,7 @@ Disallow: /CartolaCsv
 Disallow: /Convertidor
 Disallow: /ArmarPizza
 Disallow: /DetalleServicios
+# Muestras de diseño temporales (contenido duplicado)
+Disallow: /muestra
 
 Sitemap: https://www.hostalmonchito.cl/sitemap.xml

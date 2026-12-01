@@ -1,0 +1,307 @@
+---
+// /empresas — página para empresas. La enlazan los correos de prospección
+// ("Fotos de las piezas, los baños, el comedor y la comida: www.hostalmonchito.cl/empresas").
+// Mismo diseño que la portada: src/styles/ejecutivo.css, src/scripts/ejecutivo.ts
+// y src/components/ejecutivo/.
+// Solo datos confirmados por Daniel (prospeccion-monchito/CLAUDE.md §1):
+// sin calefacción en las habitaciones, sin mariscos, sin precios, sin estrellas, sin nombrar clientes.
+import BaseHead from '../components/landing/BaseHead.astro';
+import Flotante from '../components/ejecutivo/Flotante.astro';
+import Recursos from '../components/ejecutivo/Recursos.astro';
+import Iconos from '../components/ejecutivo/Iconos.astro';
+import Cabecera from '../components/ejecutivo/Cabecera.astro';
+import Portada from '../components/ejecutivo/Portada.astro';
+import Dueto from '../components/ejecutivo/Dueto.astro';
+import Clima from '../components/ejecutivo/Clima.astro';
+import Galeria from '../components/ejecutivo/Galeria.astro';
+import Pie from '../components/ejecutivo/Pie.astro';
+import { SITIO, CORREO, foto, comedorGente, galeria, waTexto } from '../data/sitio';
+import '../styles/globals.css';
+import '../styles/ejecutivo.css';
+
+const portada = [
+  { ...comedorGente, titulo: 'El comedor', alt: 'Comedor del hostal con trabajadores y huéspedes almorzando' },
+  { ...foto('exterior'), titulo: 'La casa', alt: 'Fachada del Hostal El Monchito en Puerto Cisnes' },
+  { ...foto('pieza-doble-1'), titulo: 'Habitaciones', alt: 'Habitación doble con dos camas de una plaza' },
+  { ...foto('pieza-individual'), titulo: 'Habitaciones', alt: 'Habitación individual con escritorio y televisor' },
+  { ...foto('bistec-a-lo-pobre'), titulo: 'La cocina', alt: 'Bistec a lo pobre servido en el comedor' },
+];
+
+const habitaciones = [
+  { f: foto('pieza-doble-1'), alt: 'Habitación doble con dos camas de una plaza' },
+  { f: foto('pieza-individual'), alt: 'Habitación individual con escritorio y televisor' },
+  { f: foto('pieza-doble-2'), alt: 'Habitación doble con dos camas y velador al medio' },
+  { f: foto('pieza-matrimonial-2'), alt: 'Habitación doble con cama de dos plazas y escritorio' },
+  { f: foto('pieza-doble-3'), alt: 'Habitación doble con techo de madera' },
+];
+
+const comedor = [
+  { f: comedorGente, alt: 'Comedor con capacidad para 40 personas sentadas' },
+  { f: foto('cazuela'), alt: 'Cazuela del menú del día' },
+  { f: foto('carne-con-pure'), alt: 'Carne a la plancha con puré' },
+  { f: foto('pasta-casera'), alt: 'Pasta fresca hecha en casa' },
+  { f: foto('sandwich'), alt: 'Sándwich con papas fritas' },
+  { f: foto('postres-para-llevar'), alt: 'Postres de la casa envasados para llevar' },
+];
+
+// La galería de esta página parte por lo que más pregunta una empresa: habitaciones y comedor.
+const orden = ['habitaciones', 'casa', 'cocina', 'entorno'];
+const fotosEmpresa = [...galeria].sort((a, b) => orden.indexOf(a.cat) - orden.indexOf(b.cat));
+
+// Rubros: tipos de empresa y servicio que aparecieron en las prospecciones (sin nombrar empresas).
+// Lo que ya atendemos (CLAUDE.md §4) se dice como hecho; el resto, como oferta.
+const rubros = [
+  {
+    titulo: 'Acuicultura y servicios a centros de cultivo',
+    texto: 'Recibimos a trabajadores de empresas del rubro acuícola, como buceo, ROV y redes. Ofrecemos convenios para las cuadrillas que trabajan en los centros de cultivo de la comuna de Cisnes: el canal Puyuhuapi, el Seno Ventisquero, el canal Jacaf, Isla Magdalena y las islas de la zona.',
+    temas: ['Buceo profesional', 'Pilotos ROV', 'Talleres y limpieza de redes', 'Fondeo y mantención de módulos', 'Mantención eléctrica y ensilaje', 'Desinfección de centros', 'Transporte marítimo', 'Laboratorios y muestreo ambiental'],
+  },
+  {
+    titulo: 'Construcción y obras públicas',
+    texto: 'Recibimos a contratistas de obras que vienen de fuera de Puerto Cisnes. Ofrecemos convenios para obras de la Municipalidad de Cisnes, del MOP y del Gobierno Regional, por semanas o por meses.',
+    temas: ['Obras municipales', 'Pavimentación de la Ruta 7', 'Puentes y vialidad', 'Alumbrado público', 'Edificación y espacios públicos'],
+  },
+  {
+    titulo: 'Organismos públicos y servicios en terreno',
+    texto: 'Recibimos a funcionarios públicos y tenemos experiencia en contratos de alimentación con organismos públicos de Aysén. También ofrecemos alojamiento a los equipos que viajan a la comuna por trabajo.',
+    temas: ['Fiscalización y consultoras ambientales', 'Telecomunicaciones y fibra óptica', 'Energía y servicios sanitarios', 'Salud y rondas médicas', 'Encuestas y estudios en terreno', 'Universidades e investigación'],
+  },
+  {
+    titulo: 'Grupos en ruta por la Carretera Austral',
+    texto: 'Almuerzo y alojamiento para grupos que recorren la Ruta 7 hacia el Parque Nacional Queulat y Puyuhuapi. El comedor recibe a 40 personas sentadas: cuéntenos cuántos son y a qué hora pasan.',
+    temas: ['Agencias y tour operadores', 'Buses de turismo', 'Giras de estudio y turismo senior', 'Expediciones en moto y bicicleta', 'Operadores de kayak y pesca'],
+  },
+];
+
+const preguntas = [
+  { p: '¿Tienen alojamiento para buzos y pilotos ROV en Puerto Cisnes?', r: 'Sí. Recibimos a trabajadores de empresas del rubro acuícola, como buceo, ROV y redes, con pensión completa y colaciones para llevar a faena.' },
+  { p: '¿Reciben a contratistas de obras?', r: 'Sí. Recibimos a contratistas de obras que vienen de fuera de Puerto Cisnes, con convenios por semanas o por meses y facturación mensual.' },
+  { p: '¿Cómo se solicita un convenio?', r: 'Escríbanos por WhatsApp o al correo con el número de personas, las fechas y los turnos de su equipo. Le respondemos con la disponibilidad y una propuesta de convenio.' },
+  { p: '¿Emiten factura?', r: 'Sí. Los convenios se facturan mensualmente, con factura.' },
+  { p: '¿Se adaptan a turnos rotativos como el 14×14?', r: 'Sí. Coordinamos los cupos y nos adaptamos a turnos rotativos, incluido el 14×14.' },
+  { p: '¿Preparan colaciones para llevar a faena?', r: 'Sí. Preparamos colaciones para llevar al centro de cultivo, a la obra o a la ruta.' },
+  { p: '¿Cuántas habitaciones tienen?', r: 'Cuatro habitaciones individuales y tres dobles, todas con wifi y televisor. Los baños son compartidos. El comedor recibe a 40 personas sentadas.' },
+  { p: '¿Trabajan con organismos públicos?', r: 'Sí. Tenemos experiencia en contratos de alimentación con organismos públicos de la Región de Aysén.' },
+  { p: '¿A qué hora se puede coordinar?', r: 'La atención administrativa es las 24 horas.' },
+];
+
+const CONVENIO = waTexto('Hola, les escribo por un convenio de alojamiento y alimentación para mi empresa. Somos __ personas, del __ al __.');
+
+// Datos estructurados de esta página: el servicio para empresas, las preguntas (las mismas
+// que se ven en pantalla) y la miga de pan.
+const datos = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${SITIO}/empresas#servicio`,
+      name: 'Convenios de alojamiento y alimentación para empresas en Puerto Cisnes',
+      serviceType: 'Alojamiento y alimentación para trabajadores',
+      description: 'Habitaciones individuales y dobles con wifi y televisor, pensión completa, colaciones para faena, adaptación a turnos rotativos (incluido 14x14), cupos coordinados, facturación mensual con factura y atención administrativa 24/7.',
+      provider: { '@id': `${SITIO}/#business` },
+      areaServed: [
+        { '@type': 'City', name: 'Puerto Cisnes' },
+        { '@type': 'AdministrativeArea', name: 'Comuna de Cisnes' },
+        { '@type': 'AdministrativeArea', name: 'Región de Aysén' },
+      ],
+      audience: rubros.map((r) => ({ '@type': 'BusinessAudience', audienceType: r.titulo })),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Servicios para empresas',
+        itemListElement: ['Alojamiento en habitaciones individuales y dobles', 'Pensión completa: desayuno, almuerzo y cena', 'Colaciones para llevar a faena', 'Convenio con facturación mensual', 'Adaptación a turnos rotativos 14x14']
+          .map((n) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n } })),
+      },
+      url: `${SITIO}/empresas`,
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': `${SITIO}/empresas#preguntas`,
+      mainEntity: preguntas.map((q) => ({ '@type': 'Question', name: q.p, acceptedAnswer: { '@type': 'Answer', text: q.r } })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${SITIO}/` },
+        { '@type': 'ListItem', position: 2, name: 'Empresas', item: `${SITIO}/empresas` },
+      ],
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <BaseHead
+    title="Alojamiento para empresas y cuadrillas en Puerto Cisnes | El Monchito"
+    description="Convenios de alojamiento y alimentación en Puerto Cisnes para buzos, pilotos ROV, redes, contratistas y organismos públicos. Pensión completa y factura."
+    image={`${SITIO}${portada[0].grande}`}
+    url={`${SITIO}/empresas`}
+    keywords="alojamiento empresas Puerto Cisnes, alojamiento cuadrillas Aysén, pensión completa trabajadores Puerto Cisnes, alojamiento buzos Puerto Cisnes, alojamiento pilotos ROV Aysén, hospedaje contratistas Cisnes, colaciones para faena, convenio alojamiento empresas Aysén, alojamiento canal Puyuhuapi, almuerzo grupos Carretera Austral"
+    fuentesClasicas={false}
+  />
+  <Recursos />
+  <script type="application/ld+json" set:html={JSON.stringify(datos)} />
+  <link rel="preload" as="image" imagesrcset={portada[0].srcset} imagesizes="100vw" />
+</head>
+
+<body class="e">
+  <a class="e-saltar" href="#about">Saltar al contenido</a>
+  <Iconos />
+  <Cabecera
+    enlaces={[{ href: '#como', texto: 'Cómo trabajamos' }, { href: '#habitaciones', texto: 'Habitaciones' }, { href: '#comedor', texto: 'Comedor' }, { href: '#gallery', texto: 'Fotos' }, { href: '#contacto', texto: 'Contacto' }]}
+    menu={[{ href: '/', texto: 'Inicio' }, { href: '#como', texto: 'Cómo trabajamos' }, { href: '#rubros', texto: 'Rubros' }, { href: '#habitaciones', texto: 'Habitaciones' }, { href: '#comedor', texto: 'Comedor' }, { href: '#gallery', texto: 'Fotos' }, { href: '#faq', texto: 'Preguntas' }, { href: '#contacto', texto: 'Contacto' }]}
+    accion={{ href: CONVENIO, texto: 'Solicitar convenio', externo: true }}
+  />
+
+  <main>
+    <Portada diapos={portada} lugar="Convenios para empresas · Puerto Cisnes" titulo="Alojamiento y alimentación para su equipo en Puerto Cisnes" bajada="Habitaciones, pensión completa y colaciones para faena, con facturación mensual">
+      <a class="e-btn e-btn-acento" href={CONVENIO} target="_blank" rel="noopener noreferrer">Solicitar convenio</a>
+      <a class="e-btn e-btn-borde-claro" href="#gallery">Ver las fotos</a>
+    </Portada>
+
+    <!-- Presentación -->
+    <section id="about" class="e-presenta" aria-labelledby="e-presenta-t">
+      <h2 id="e-presenta-t" class="e-h2 e-aparece">Más de 12 años atendiendo a equipos de trabajo en Puerto Cisnes</h2>
+      <div class="e-presenta-txt e-aparece">
+        <p>Recibimos a trabajadores de empresas del rubro acuícola, como buceo, ROV y redes, a contratistas de obras y a funcionarios públicos. Tenemos experiencia en contratos de alimentación con organismos públicos de la Región de Aysén.</p>
+        <p>Su equipo duerme, come y sale a faena desde el mismo lugar: Aguada de Dolores 01, Puerto Cisnes, sobre la Carretera Austral.</p>
+      </div>
+      <ul class="e-rasgos">
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 6h18l8 8v28H12z" /><path d="M30 6v8h8M18 22h14M18 28h14M18 34h9" /></svg>
+          <span>Facturación mensual</span>
+        </li>
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" /><path d="M24 14v10l7 4" /></svg>
+          <span>Turnos rotativos, incluido 14×14</span>
+        </li>
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="16" width="32" height="22" rx="3" /><path d="M18 16v-4h12v4M8 25h32" /></svg>
+          <span>Colaciones para faena</span>
+        </li>
+        <li class="e-aparece">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 30a10 10 0 1 1 20 0M10 30h28v4H10zM24 12v4" /><path d="M16 38h16" /></svg>
+          <span>Atención administrativa 24/7</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Cómo trabajamos: secuencia real de un convenio -->
+    <section id="como" class="e-pasos" aria-labelledby="e-pasos-t">
+      <div class="e-pasos-cab">
+        <h2 id="e-pasos-t" class="e-h2 e-aparece">Cómo trabajamos con su empresa</h2>
+      </div>
+      <ol class="e-pasos-lista">
+        <li class="e-aparece"><strong>Nos escribe</strong><p>Indíquenos cuántas personas son, las fechas y los turnos, por WhatsApp o por correo.</p></li>
+        <li class="e-aparece"><strong>Coordinamos los cupos</strong><p>Reservamos las habitaciones y nos adaptamos a sus turnos rotativos, incluido el 14×14.</p></li>
+        <li class="e-aparece"><strong>Su equipo llega</strong><p>Habitación con wifi y televisor, desayuno, almuerzo y cena, y colaciones para llevar a faena.</p></li>
+        <li class="e-aparece"><strong>Facturamos el mes</strong><p>Un solo documento por período, con factura.</p></li>
+      </ol>
+    </section>
+
+    <!-- Rubros: equipos que recibimos (tipos de empresa de las prospecciones) -->
+    <section id="rubros" class="e-rubros" aria-labelledby="e-rubros-t">
+      <div class="e-rubros-cab">
+        <h2 id="e-rubros-t" class="e-h2 e-aparece">Equipos que recibimos en Puerto Cisnes</h2>
+        <p class="e-aparece">Alojamiento y alimentación para empresas que trabajan en la comuna de Cisnes o pasan por la Carretera Austral.</p>
+      </div>
+      <div class="e-rubros-lista">
+        {rubros.map((r) => (
+          <article class="e-rubro e-aparece">
+            <h3>{r.titulo}</h3>
+            <p>{r.texto}</p>
+            <ul aria-label={`Ejemplos: ${r.titulo}`}>
+              {r.temas.map((t) => <li>{t}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <Dueto id="habitaciones" titulo="Habitaciones" fotos={habitaciones} etiqueta="Fotos de las habitaciones">
+      <p class="e-aparece">Cuatro habitaciones individuales y tres dobles, con camas de una o de dos plazas. Todas tienen wifi y televisor; los baños son compartidos.</p>
+      <dl class="e-ficha e-aparece">
+        <div><dt>Individuales</dt><dd>4</dd></div>
+        <div><dt>Dobles</dt><dd>3</dd></div>
+        <div><dt>En cada habitación</dt><dd>Wifi y televisor</dd></div>
+        <div><dt>Baños</dt><dd>Compartidos</dd></div>
+      </dl>
+      <div class="e-acciones e-aparece">
+        <a class="e-btn e-btn-tinta" href={CONVENIO} target="_blank" rel="noopener noreferrer">Consultar disponibilidad</a>
+      </div>
+    </Dueto>
+
+    <Dueto id="comedor" titulo="Comedor y cocina" fotos={comedor} etiqueta="Fotos del comedor y la cocina" inverso>
+      <p class="e-aparece">Pensión completa: desayuno, almuerzo y cena en el mismo lugar donde duermen. El menú del día va con pan amasado y jugo, y preparamos colaciones para llevar al centro de cultivo, a la obra o a la ruta.</p>
+      <dl class="e-ficha e-aparece">
+        <div><dt>Comedor</dt><dd>40 personas</dd></div>
+        <div><dt>Calefacción</dt><dd>A pellet</dd></div>
+        <div><dt>Menú del día</dt><dd>Pan amasado y jugo</dd></div>
+        <div><dt>Para faena</dt><dd>Colaciones</dd></div>
+      </dl>
+      <div class="e-acciones e-aparece">
+        <a class="e-btn e-btn-tinta" href="/carta">Ver la carta</a>
+      </div>
+    </Dueto>
+
+    <!-- Condiciones del convenio + clima -->
+    <section id="convenio" class="e-empresas" aria-labelledby="e-emp-t">
+      <div class="e-empresas-fondo" aria-hidden="true">
+        <img src="/img/home/cisnes-aereo-1024.webp" alt="" loading="lazy" decoding="async" width="1024" height="583" />
+      </div>
+      <div class="e-empresas-contenido">
+        <div class="e-empresas-txt">
+          <h2 id="e-emp-t" class="e-h2 e-aparece">Condiciones del convenio</h2>
+          <p class="e-aparece">Lo que incluye un convenio de alojamiento y alimentación con el hostal.</p>
+          <ul class="e-empresas-lista">
+            <li class="e-aparece"><strong>Facturación mensual</strong><span>Un solo documento por período, con factura.</span></li>
+            <li class="e-aparece"><strong>Cupos coordinados</strong><span>Habitaciones reservadas según su programa de turnos.</span></li>
+            <li class="e-aparece"><strong>Pensión completa</strong><span>Desayuno, almuerzo y cena, más colaciones para faena.</span></li>
+            <li class="e-aparece"><strong>Atención 24/7</strong><span>Coordinación administrativa a cualquier hora.</span></li>
+          </ul>
+          <div class="e-acciones e-aparece">
+            <a class="e-btn e-btn-claro" href={CONVENIO} target="_blank" rel="noopener noreferrer">Solicitar convenio</a>
+            <a class="e-enlace e-enlace-claro" href={`mailto:${CORREO}?subject=${encodeURIComponent('Convenio para empresa')}`}>Escribir por correo</a>
+          </div>
+        </div>
+        <Clima />
+      </div>
+    </section>
+
+    <Galeria titulo="Fotos del hostal" items={fotosEmpresa} />
+
+    <!-- Preguntas -->
+    <section id="faq" class="e-faq" aria-labelledby="e-faq-t">
+      <h2 id="e-faq-t" class="e-h2 e-aparece">Preguntas de empresas</h2>
+      <div class="e-faq-lista">
+        {preguntas.map((q) => (
+          <details class="e-pregunta">
+            <summary><span>{q.p}</span><span class="e-mas" aria-hidden="true"></span></summary>
+            <div class="e-respuesta"><p>{q.r}</p></div>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    <!-- Cierre -->
+    <section id="contacto" class="e-cierre" aria-labelledby="e-cierre-t">
+      <div class="e-cierre-caja e-aparece">
+        <h2 id="e-cierre-t" class="e-h2">Cuéntenos cuántas personas son y en qué fechas</h2>
+        <p>Le respondemos con la disponibilidad y una propuesta de convenio para su equipo.</p>
+        <div class="e-acciones e-acciones-centro">
+          <a class="e-btn e-btn-acento" href={CONVENIO} target="_blank" rel="noopener noreferrer">WhatsApp +56 9 6224 9178</a>
+          <a class="e-btn e-btn-borde" href={`mailto:${CORREO}?subject=${encodeURIComponent('Convenio para empresa')}`}>{CORREO}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Pie />
+  <Flotante mensaje="Hola, les escribo por un convenio de alojamiento y alimentación para mi empresa." />
+
+  <script>
+    import '../scripts/ejecutivo';
+  </script>
+</body>
+</html>

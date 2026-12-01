@@ -1,0 +1,40 @@
+---
+// Portada a pantalla completa con slider de fotos (cambia solo, se puede pausar).
+import { pad } from '../../data/sitio';
+
+interface Diapo { grande: string; srcset: string; titulo: string; alt: string }
+interface Props {
+  diapos: Diapo[];
+  lugar: string;
+  titulo: string;
+  bajada: string;
+  intervalo?: number;
+}
+const { diapos, lugar, titulo, bajada, intervalo = 6500 } = Astro.props;
+---
+<section id="hero" class="e-hero" aria-roledescription="carrusel" aria-label="Fotos del Hostal El Monchito" data-carrusel data-auto={intervalo}>
+  <div class="e-hero-fotos">
+    {diapos.map((s, i) => (
+      <figure class:list={['e-diapo', { 'es-activa': i === 0 }]} data-diapo data-titulo={s.titulo} aria-roledescription="diapositiva" aria-label={`${i + 1} de ${diapos.length}: ${s.titulo}`}>
+        <img src={s.grande} srcset={s.srcset} sizes="100vw" alt={s.alt} width="1600" height="1200"
+          fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+      </figure>
+    ))}
+  </div>
+  <div class="e-hero-velo" aria-hidden="true"></div>
+  <div class="e-hero-txt">
+    <p class="e-hero-lugar">{lugar}</p>
+    <h1 class="e-hero-h1">{titulo}</h1>
+    <p class="e-hero-bajada">{bajada}</p>
+    {Astro.slots.has('default') && <div class="e-acciones e-hero-acciones"><slot /></div>}
+  </div>
+  <div class="e-hero-control">
+    <p class="e-hero-cuenta" aria-hidden="true"><span data-n>01</span><span class="e-hero-barra"><span data-progreso></span></span><span>{pad(diapos.length)}</span></p>
+    <p class="e-hero-titulo" aria-hidden="true" data-titulo-actual>{diapos[0].titulo}</p>
+    <div class="e-flechas">
+      <button type="button" class="e-flecha" data-prev aria-label="Foto anterior"><svg aria-hidden="true"><use href="#i-izq" /></svg></button>
+      <button type="button" class="e-flecha" data-pausa aria-label="Pausar fotos" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="e-ico-pausa" d="M9 6v12M15 6v12" /><path class="e-ico-play" d="M9 6l9 6-9 6z" /></svg></button>
+      <button type="button" class="e-flecha" data-next aria-label="Foto siguiente"><svg aria-hidden="true"><use href="#i-der" /></svg></button>
+    </div>
+  </div>
+</section>

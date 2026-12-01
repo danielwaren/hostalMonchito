@@ -1,0 +1,33 @@
+---
+// Bloque foto + texto: un pequeño slider de fotos con bordes redondeados y el texto al lado.
+import { pad, type Foto } from '../../data/sitio';
+
+interface Props {
+  id: string;
+  titulo: string;
+  fotos: { f: Foto; alt: string }[];
+  etiqueta: string;
+  inverso?: boolean;
+}
+const { id, titulo, fotos, etiqueta, inverso = false } = Astro.props;
+---
+<section id={id} class:list={['e-dueto', { 'e-dueto-inverso': inverso }]} aria-labelledby={`${id}-t`}>
+  <div class="e-dueto-fotos e-aparece-foto" data-carrusel aria-roledescription="carrusel" aria-label={etiqueta}>
+    {fotos.map((h, i) => (
+      <figure class:list={['e-diapo', { 'es-activa': i === 0 }]} data-diapo style={h.f.lqip ? `background-image:url(${h.f.lqip})` : undefined}>
+        <img src={h.f.chica} srcset={h.f.srcset} sizes={inverso ? '(min-width: 960px) 45vw, 100vw' : '(min-width: 960px) 55vw, 100vw'} alt={h.alt} loading="lazy" decoding="async" width="800" height={h.f.vertical ? 1067 : 600} />
+      </figure>
+    ))}
+    {fotos.length > 1 && (
+      <div class="e-dueto-nav">
+        <button type="button" class="e-flecha e-flecha-clara" data-prev aria-label="Foto anterior"><svg aria-hidden="true"><use href="#i-izq" /></svg></button>
+        <span class="e-dueto-cuenta" aria-hidden="true"><span data-n>01</span> / {pad(fotos.length)}</span>
+        <button type="button" class="e-flecha e-flecha-clara" data-next aria-label="Foto siguiente"><svg aria-hidden="true"><use href="#i-der" /></svg></button>
+      </div>
+    )}
+  </div>
+  <div class="e-dueto-txt">
+    <h2 id={`${id}-t`} class="e-h2 e-aparece">{titulo}</h2>
+    <slot />
+  </div>
+</section>
