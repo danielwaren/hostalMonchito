@@ -1,91 +1,108 @@
 ---
-import Nav from '../../src/components/landing/Navbar.astro';
+// /blog — índice de guías, con el mismo diseño de la portada.
+import BaseHead from '../components/landing/BaseHead.astro';
+import Recursos from '../components/ejecutivo/Recursos.astro';
+import Iconos from '../components/ejecutivo/Iconos.astro';
+import Cabecera from '../components/ejecutivo/Cabecera.astro';
+import Pie from '../components/ejecutivo/Pie.astro';
+import Flotante from '../components/ejecutivo/Flotante.astro';
+import { SITIO, waTexto } from '../data/sitio';
+import '../styles/globals.css';
+import '../styles/ejecutivo.css';
 
-const posts = Object.values(
-  import.meta.glob('./blog/*.md', { eager: true })
-);
+const posts = Object.entries(import.meta.glob('./blog/*.md', { eager: true }) as Record<string, any>)
+  .map(([ruta, m]) => ({ slug: ruta.split('/').pop()!.replace('.md', ''), ...m.frontmatter }))
+  .sort((a, b) => String(b.dateISO).localeCompare(String(a.dateISO)));
 
-// ordenar por fecha
-const sortedPosts = posts.sort(
-  (a, b) => new Date(b.frontmatter.dateISO) - new Date(a.frontmatter.dateISO)
-);
+const [principal, ...resto] = posts;
+const RESERVAR = waTexto('Hola, quisiera reservar una habitación. Somos __ personas, del __ al __.');
+
+const datos = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  '@id': `${SITIO}/blog#pagina`,
+  url: `${SITIO}/blog`,
+  name: 'Guías de Puerto Cisnes',
+  inLanguage: 'es-CL',
+  isPartOf: { '@id': `${SITIO}/#website` },
+  hasPart: posts.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITIO}/blog/${p.slug}`, datePublished: p.dateISO })),
+};
 ---
 
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Blog | Hostal El Monchito Puerto Cisnes</title>
-    <meta name="description" content="Blog sobre Puerto Cisnes: turismo, hospedaje y trabajadores en Aysén." />
-  </head>
+<html lang="es-CL">
+<head>
+  <BaseHead
+    title="Guías de Puerto Cisnes: qué hacer, dónde comer y cómo llegar | El Monchito"
+    description="Guías de Puerto Cisnes y la Carretera Austral: cómo llegar, qué hacer, dónde comer, el Parque Queulat y hospedaje para trabajadores."
+    image={`${SITIO}/img/header-cisnes.webp`}
+    url={`${SITIO}/blog`}
+    keywords="guía Puerto Cisnes, qué hacer en Puerto Cisnes, cómo llegar a Puerto Cisnes, dónde comer Puerto Cisnes, Parque Queulat, Carretera Austral, hospedaje trabajadores Aysén"
+    fuentesClasicas={false}
+  />
+  <Recursos />
+  <script type="application/ld+json" set:html={JSON.stringify(datos)} />
+</head>
 
-  <body class="bg-neutral-950 text-white font-sans">
+<body class="e e-sin-portada">
+  <a class="e-saltar" href="#guias">Saltar a las guías</a>
+  <Iconos />
+  <Cabecera
+    enlaces={[{ href: '/#services', texto: 'Habitaciones' }, { href: '/#restaurante', texto: 'Restaurante' }, { href: '/empresas', texto: 'Empresas' }, { href: '/blog', texto: 'Blog' }, { href: '/#footer', texto: 'Contacto' }]}
+    menu={[{ href: '/', texto: 'Inicio' }, { href: '/#services', texto: 'Habitaciones' }, { href: '/#restaurante', texto: 'Restaurante' }, { href: '/empresas', texto: 'Empresas' }, { href: '/blog', texto: 'Blog' }, { href: '/#footer', texto: 'Contacto' }]}
+    accion={{ href: RESERVAR, texto: 'Reservar', externo: true }}
+  />
 
-    <Nav />
+  <main>
+    <header class="e-blog-cab">
+      <p class="e-blog-lugar">Blog · Puerto Cisnes</p>
+      <h1 class="e-h2">Guías de Puerto Cisnes</h1>
+      <p class="e-blog-bajada">Cómo llegar, qué hacer, dónde comer y cómo viajar por la Carretera Austral, contado desde el pueblo.</p>
+    </header>
 
-    <main class="max-w-6xl mx-auto px-4 py-16 pt-24"
+    <section id="guias" class="e-blog-lista" aria-label="Guías">
+      {principal && (
+        <a class="e-blog-destacada" href={`/blog/${principal.slug}`}>
+          {principal.image && <span class="e-blog-destacada-img"><img src={principal.image} alt="" fetchpriority="high" decoding="async" width="900" height="600" /></span>}
+          <span class="e-blog-destacada-txt">
+            <span class="e-blog-cat">{principal.category}</span>
+            <span class="e-h3">{principal.title}</span>
+            <span class="e-blog-resumen">{principal.description}</span>
+            <span class="e-blog-meta">{principal.pubDate}{principal.readingTime ? ` · ${principal.readingTime} min de lectura` : ''}</span>
+          </span>
+        </a>
+      )}
 
-      <!-- HEADER -->
-      <section class="text-center mb-16">
-        <h1 class="text-4xl md:text-5xl font-bold mb-4">
-          Blog Puerto Cisnes
-        </h1>
-        <p class="text-neutral-400 max-w-2xl mx-auto">
-          Guías, datos y recomendaciones sobre turismo y hospedaje en la Región de Aysén.
-        </p>
-      </section>
-
-      <!-- POSTS -->
-      <section class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-
-        {sortedPosts.map((post) => {
-          const slug = post.file.split('/').pop().replace('.md', '');
-
-          return (
-            <a href={`/blog/${slug}`} class="group h-full">
-
-              <article class="bg-neutral-900 rounded-2xl overflow-hidden border border-neutral-800 hover:border-neutral-700 transition flex flex-col h-full">
-
-                <!-- IMAGE -->
-                <div class="overflow-hidden h-52">
-                  <img
-                    src={post.frontmatter.image}
-                    alt={post.frontmatter.title}
-                    class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    loading="lazy"
-                  />
-                </div>
-
-                <!-- CONTENT -->
-                <div class="p-5 flex flex-col flex-1">
-
-                  <p class="text-sm text-neutral-500 mb-2">
-                    {post.frontmatter.pubDate}
-                  </p>
-
-                  <h2 class="text-xl font-semibold mb-3 group-hover:text-green-400 transition line-clamp-2">
-                    {post.frontmatter.title}
-                  </h2>
-
-                  <p class="text-neutral-400 text-sm line-clamp-3 flex-1">
-                    {post.frontmatter.description}
-                  </p>
-
-                  <div class="mt-4 text-green-400 text-sm font-medium">
-                    Leer más →
-                  </div>
-
-                </div>
-
-              </article>
-
+      <ul class="e-guias-lista e-blog-grilla">
+        {resto.map((p) => (
+          <li>
+            <a class="e-guia" href={`/blog/${p.slug}`}>
+              {p.image && <span class="e-guia-img"><img src={p.image} alt="" loading="lazy" decoding="async" width="480" height="320" /></span>}
+              <span class="e-blog-cat">{p.category}</span>
+              <span class="e-guia-t">{p.title}</span>
+              <span class="e-blog-meta">{p.pubDate}{p.readingTime ? ` · ${p.readingTime} min de lectura` : ''}</span>
             </a>
-          );
-        })}
+          </li>
+        ))}
+      </ul>
+    </section>
 
-      </section>
+    <section class="e-cierre" aria-labelledby="e-blog-cta-t">
+      <div class="e-cierre-caja">
+        <h2 id="e-blog-cta-t" class="e-h2">¿Viaja a Puerto Cisnes?</h2>
+        <p>Cuéntenos cuántas personas son y en qué fechas, y le respondemos por WhatsApp.</p>
+        <div class="e-acciones">
+          <a class="e-btn e-btn-acento" href={RESERVAR} target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+          <a class="e-btn e-btn-borde" href="/empresas">Convenios para empresas</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    </main>
+  <Pie />
+  <Flotante mensaje="Hola, vi su blog y quisiera consultar por alojamiento." />
 
-  </body>
+  <script>
+    import '../scripts/ejecutivo';
+  </script>
+</body>
 </html>
