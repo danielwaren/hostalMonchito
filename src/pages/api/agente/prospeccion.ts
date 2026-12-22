@@ -8,6 +8,7 @@ import {
   agregarProspecto,
   guardarBorrador,
   guardarResumen,
+  pasarACliente,
   renovarProspecto,
 } from "@/lib/panel/agente";
 import { leerClientes, leerProspectos, obtenerProspecto } from "@/lib/panel/datos";
@@ -38,6 +39,8 @@ export const POST: APIRoute = async ({ request }) => {
         return responder({ ok: await renovarProspecto(String(id), datos) });
       case "borrador":
         return responder({ ok: await guardarBorrador(String(id), String(contenido ?? "")) });
+      case "cliente":
+        return responder({ ok: await pasarACliente(String(id)) });
       case "resumen":
         await guardarResumen(String(contenido ?? ""));
         return responder({ ok: true });

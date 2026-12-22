@@ -125,7 +125,7 @@ export async function leerClientes(): Promise<Cliente[]> {
   }));
 }
 
-const guardarClienteSql = (c: Cliente): InStatement => ({
+export const guardarClienteSql = (c: Cliente): InStatement => ({
   sql: `INSERT INTO prospeccion_clientes (empresa, dominio, segmento, notas) VALUES (?, ?, ?, ?)
         ON CONFLICT (empresa) DO UPDATE
         SET dominio = excluded.dominio, segmento = excluded.segmento, notas = excluded.notas`,

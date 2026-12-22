@@ -1,12 +1,13 @@
 /**
  * Lo que puede hacer el agente de búsqueda en la base: agregar prospectos,
- * renovar la señal de uno antiguo y guardar borradores. No puede borrar, ni
+ * renovar la señal de uno antiguo, guardar borradores y pasar uno a cliente
+ * actual cuando el hostal avisa que ya lo es. No puede borrar, ni
  * marcar como aprobado o enviado: eso se decide en el panel.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { client } from "@/lib/db";
 import { SEGMENTOS } from "./constantes";
-import { hoy, prepararTablas } from "./datos";
+import { guardarClienteSql, hoy, obtenerProspecto, prepararTablas } from "./datos";
 
 const huella = (s: string) => createHash("sha256").update(s).digest();
 
@@ -89,6 +90,24 @@ export async function guardarBorrador(id: string, contenido: string): Promise<bo
     args: [contenido, id],
   });
   return r.rowsAffected > 0;
+}
+
+/** Pasa un prospecto a la lista de clientes, para que no se le vuelva a prospectar. */
+export async function pasarACliente(id: string): Promise<boolean> {
+  const p = await obtenerProspecto(id);
+  if (!p?.datos.empresa) return false;
+  const { empresa, dominio = "", segmento = "" } = p.datos;
+  await client.batch(
+    [
+      guardarClienteSql({ empresa, dominio, segmento, notas: "Cliente actual: no prospectar como nuevo" }),
+      {
+        sql: `UPDATE prospeccion_prospectos SET estado = 'cliente_actual', actualizado = CURRENT_TIMESTAMP WHERE id = ?`,
+        args: [id],
+      },
+    ],
+    "write",
+  );
+  return true;
 }
 
 export async function guardarResumen(contenido: string): Promise<void> {
