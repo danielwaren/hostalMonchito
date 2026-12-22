@@ -6,6 +6,7 @@ import {
   DatosInvalidos,
   agenteAutorizado,
   agregarProspecto,
+  descartarProspecto,
   guardarBorrador,
   guardarResumen,
   pasarACliente,
@@ -41,6 +42,8 @@ export const POST: APIRoute = async ({ request }) => {
         return responder({ ok: await guardarBorrador(String(id), String(contenido ?? "")) });
       case "cliente":
         return responder({ ok: await pasarACliente(String(id)) });
+      case "descartar":
+        return responder({ ok: await descartarProspecto(String(id)) });
       case "resumen":
         await guardarResumen(String(contenido ?? ""));
         return responder({ ok: true });

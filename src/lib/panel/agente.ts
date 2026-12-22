@@ -1,7 +1,7 @@
 /**
  * Lo que puede hacer el agente de búsqueda en la base: agregar prospectos,
- * renovar la señal de uno antiguo, guardar borradores y pasar uno a cliente
- * actual cuando el hostal avisa que ya lo es. No puede borrar, ni
+ * renovar la señal de uno antiguo, guardar borradores y, cuando el hostal lo
+ * pide, pasar uno a cliente actual o descartarlo. No puede borrar, ni
  * marcar como aprobado o enviado: eso se decide en el panel.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -72,7 +72,7 @@ export async function renovarProspecto(id: string, entrada: unknown): Promise<bo
   const r = await client.execute({
     sql: `UPDATE prospeccion_prospectos
           SET datos = json_patch(datos, ?), estado = 'nuevo', borrador_md = '', actualizado = CURRENT_TIMESTAMP
-          WHERE id = ? AND estado IN ('enviado', 'descartado')
+          WHERE id = ? AND estado IN ('enviado', 'descartado') AND notas NOT LIKE '%NO CONTACTAR%'
             AND COALESCE(NULLIF(fecha_ultimo_contacto, ''), json_extract(datos, '$.creado'), '') <= ?`,
     args: [JSON.stringify(f), id, limite],
   });
@@ -108,6 +108,20 @@ export async function pasarACliente(id: string): Promise<boolean> {
     "write",
   );
   return true;
+}
+
+/** Descarta un prospecto para siempre: con esta nota no se renueva aunque pasen los 90 días. */
+export async function descartarProspecto(id: string): Promise<boolean> {
+  await prepararTablas();
+  const r = await client.execute({
+    sql: `UPDATE prospeccion_prospectos
+          SET estado = 'descartado', actualizado = CURRENT_TIMESTAMP,
+              notas = CASE WHEN notas LIKE '%NO CONTACTAR%' THEN notas
+                           WHEN notas = '' THEN 'NO CONTACTAR' ELSE 'NO CONTACTAR | ' || notas END
+          WHERE id = ?`,
+    args: [id],
+  });
+  return r.rowsAffected > 0;
 }
 
 export async function guardarResumen(contenido: string): Promise<void> {
