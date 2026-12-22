@@ -8,7 +8,9 @@ const base = (ruta: string) => ruta.split(/[\\/]/).pop() ?? ruta;
 /**
  * Reconoce los archivos de la prospección:
  *  - CSV con columna `id`: los prospectos, con todas sus columnas.
+ *  - CSV con columna `empresa` y sin `id`: los clientes actuales.
  *  - .md con `id:` en su encabezado, o nombrado en la columna `borrador`: borradores.
+ *    También pueden venir dentro del CSV, en la columna `borrador_md`.
  *  - cualquier otro .md: documentos (p. ej. el resumen).
  * Lo que no se reconoce se informa en `omitidos`, nunca se descarta en silencio.
  */
@@ -18,6 +20,8 @@ export function interpretarArchivos(
 ): Carga & { omitidos: string[] } {
   const omitidos: string[] = [];
   const porId = new Map<string, Record<string, string>>();
+  const borradores: Carga["borradores"] = [];
+  const clientes: Carga["clientes"] = [];
 
   for (const a of archivos.filter((x) => /\.csv$/i.test(x.nombre))) {
     const { data, meta } = Papa.parse<Record<string, string>>(a.texto.replace(/^\uFEFF/, ""), {
@@ -26,22 +30,30 @@ export function interpretarArchivos(
       transformHeader: (h) => h.trim().toLowerCase(),
     });
     if (!meta.fields?.includes("id")) {
-      omitidos.push(`${base(a.nombre)} (no tiene columna id)`);
+      if (!meta.fields?.includes("empresa")) {
+        omitidos.push(`${base(a.nombre)} (no tiene columna id ni empresa)`);
+        continue;
+      }
+      for (const f of data) {
+        const [empresa, dominio, segmento, notas] = [f.empresa, f.dominio, f.segmento, f.notas].map((v) => (v ?? "").trim());
+        if (empresa) clientes.push({ empresa, dominio, segmento, notas });
+      }
       continue;
     }
     data.forEach((fila, i) => {
-      const limpia = Object.fromEntries(
+      const { borrador_md, ...limpia }: Record<string, string> = Object.fromEntries(
         meta.fields!.filter(Boolean).map((k) => [k, String(fila[k] ?? "").trim()]),
       );
-      if (ID_VALIDO.test(limpia.id)) porId.set(limpia.id, limpia);
-      else omitidos.push(`${base(a.nombre)}, fila ${i + 2} (id vacío o inválido)`);
+      if (ID_VALIDO.test(limpia.id)) {
+        porId.set(limpia.id, limpia);
+        if (borrador_md) borradores.push({ id: limpia.id, contenido: borrador_md });
+      } else omitidos.push(`${base(a.nombre)}, fila ${i + 2} (id vacío o inválido)`);
     });
   }
 
   const prospectos = [...porId.values()];
   const conocidos = new Set([...idsGuardados, ...porId.keys()]);
   const idPorArchivo = new Map(prospectos.filter((p) => p.borrador).map((p) => [base(p.borrador), p.id]));
-  const borradores: Carga["borradores"] = [];
   const documentos: Carga["documentos"] = [];
 
   for (const a of archivos.filter((x) => !/\.csv$/i.test(x.nombre))) {
@@ -55,5 +67,5 @@ export function interpretarArchivos(
     else if (conocidos.has(id)) borradores.push({ id, contenido: a.texto });
     else omitidos.push(`${nombre} (no existe el prospecto ${id})`);
   }
-  return { prospectos, borradores, documentos, omitidos };
+  return { prospectos, borradores, documentos, clientes, omitidos };
 }

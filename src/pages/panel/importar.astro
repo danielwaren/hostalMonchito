@@ -6,10 +6,10 @@ export const prerender = false;
   <div class="max-w-2xl">
     <h1 class="text-2xl font-bold">Cargar archivos</h1>
     <p class="mt-2 text-slate-600">
-      Elige el CSV de prospectos y los borradores (.md) de tu prospección. Puedes seleccionar varios a la vez y repetir la carga cuando quieras.
+      Elige el CSV de prospectos, el de clientes actuales, los borradores y el resumen (.md) de tu prospección. Puedes seleccionar varios a la vez y repetir la carga cuando quieras.
     </p>
     <p class="mt-2 text-slate-600">
-      Si un prospecto ya está en el panel, se conservan su estado y sus notas. Los archivos quedan en la base privada del hostal, no en GitHub.
+      Si ya cambiaste el estado o las notas de un prospecto en el panel, se conservan. Los archivos quedan en la base privada del hostal, no en GitHub.
     </p>
     <form method="post" action="/api/panel/importar" enctype="multipart/form-data" class="mt-4 rounded-xl border border-slate-200 bg-white p-5">
       <label class="block text-sm font-medium" for="archivos">Archivos .csv y .md (hasta 4 MB por carga)</label>

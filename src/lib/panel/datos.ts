@@ -32,6 +32,12 @@ function prepararTablas() {
           borrador_md TEXT NOT NULL DEFAULT '',
           actualizado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )`,
+        `CREATE TABLE IF NOT EXISTS prospeccion_clientes (
+          empresa TEXT PRIMARY KEY,
+          dominio TEXT NOT NULL DEFAULT '',
+          segmento TEXT NOT NULL DEFAULT '',
+          notas TEXT NOT NULL DEFAULT ''
+        )`,
         `CREATE TABLE IF NOT EXISTS prospeccion_documentos (
           nombre TEXT PRIMARY KEY,
           contenido TEXT NOT NULL,
@@ -56,15 +62,14 @@ const aProspecto = (f: Row): Prospecto => ({
   borrador_md: String(f.borrador_md ?? ""),
 });
 
-const primero = (d: Record<string, string>, claves: string[]) => claves.map((k) => d[k]).find(Boolean) ?? "";
-
-export const nombreDe = (p: Prospecto) =>
-  primero(p.datos, ["empresa", "nombre", "negocio", "institucion", "organismo"]) || p.id;
-export const motivoDe = (p: Prospecto) =>
-  primero(p.datos, ["senal", "señal", "oportunidad", "motivo", "problemas", "descripcion"]);
+export const nombreDe = (p: Prospecto) => p.datos.empresa || p.id;
 
 /** Fecha de hoy en Chile, AAAA-MM-DD. */
 export const hoy = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Santiago" });
+
+/** Licitación pública todavía abierta: no se contacta al comprador fuera de Mercado Público. */
+export const licitacionAbierta = (p: Prospecto) =>
+  p.datos.segmento === "publico" && !!p.datos.fecha_cierre && p.datos.fecha_cierre.slice(0, 10) >= hoy();
 
 export async function leerProspectos(): Promise<Prospecto[]> {
   await prepararTablas();
@@ -107,23 +112,62 @@ export async function leerDocumentos(): Promise<{ nombre: string; contenido: str
   return r.rows.map((f) => ({ nombre: String(f.nombre), contenido: String(f.contenido) }));
 }
 
+export type Cliente = { empresa: string; dominio: string; segmento: string; notas: string };
+
+export async function leerClientes(): Promise<Cliente[]> {
+  await prepararTablas();
+  const r = await client.execute("SELECT * FROM prospeccion_clientes ORDER BY empresa");
+  return r.rows.map((f) => ({
+    empresa: String(f.empresa),
+    dominio: String(f.dominio),
+    segmento: String(f.segmento),
+    notas: String(f.notas),
+  }));
+}
+
+const guardarClienteSql = (c: Cliente): InStatement => ({
+  sql: `INSERT INTO prospeccion_clientes (empresa, dominio, segmento, notas) VALUES (?, ?, ?, ?)
+        ON CONFLICT (empresa) DO UPDATE
+        SET dominio = excluded.dominio, segmento = excluded.segmento, notas = excluded.notas`,
+  args: [c.empresa, c.dominio, c.segmento, c.notas],
+});
+
+export async function guardarCliente(c: Cliente): Promise<void> {
+  await prepararTablas();
+  await client.execute(guardarClienteSql(c));
+}
+
+export async function eliminarCliente(empresa: string): Promise<void> {
+  await prepararTablas();
+  await client.execute({ sql: "DELETE FROM prospeccion_clientes WHERE empresa = ?", args: [empresa] });
+}
+
 export type Carga = {
   prospectos: Record<string, string>[];
   borradores: { id: string; contenido: string }[];
   documentos: { nombre: string; contenido: string }[];
+  clientes: Cliente[];
 };
 
-/**
- * Guarda una carga completa, o nada si algo falla. En los prospectos que ya
- * existen no se pisan el estado, las notas ni la fecha: mandan los del panel.
- */
+/** En una recarga manda el panel, salvo que ahí nadie haya cambiado ese campo desde la carga anterior. */
+const siNoSeEdito = (campo: string, vacio = "") =>
+  `${campo} = CASE
+     WHEN ${campo} = COALESCE(NULLIF(json_extract(datos, '$.${campo}'), ''), '${vacio}') THEN excluded.${campo}
+     ELSE ${campo} END`;
+
+/** Guarda una carga completa, o nada si algo falla. */
 export async function guardarCarga(carga: Carga): Promise<void> {
   await prepararTablas();
   const sentencias: InStatement[] = [
     ...carga.prospectos.map((f) => ({
       sql: `INSERT INTO prospeccion_prospectos (id, datos, estado, notas, fecha_ultimo_contacto)
             VALUES (?, ?, ?, ?, ?)
-            ON CONFLICT (id) DO UPDATE SET datos = excluded.datos, actualizado = CURRENT_TIMESTAMP`,
+            ON CONFLICT (id) DO UPDATE SET
+              ${siNoSeEdito("estado", "nuevo")},
+              ${siNoSeEdito("notas")},
+              ${siNoSeEdito("fecha_ultimo_contacto")},
+              datos = excluded.datos,
+              actualizado = CURRENT_TIMESTAMP`,
       args: [f.id, JSON.stringify(f), f.estado || "nuevo", f.notas ?? "", f.fecha_ultimo_contacto ?? ""],
     })),
     ...carga.borradores.map((b) => ({
@@ -135,6 +179,7 @@ export async function guardarCarga(carga: Carga): Promise<void> {
             ON CONFLICT (nombre) DO UPDATE SET contenido = excluded.contenido, actualizado = CURRENT_TIMESTAMP`,
       args: [d.nombre, d.contenido],
     })),
+    ...carga.clientes.map(guardarClienteSql),
   ];
   if (sentencias.length) await client.batch(sentencias, "write");
 }

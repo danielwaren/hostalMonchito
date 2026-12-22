@@ -15,10 +15,18 @@ export const PRIORIDADES: Record<string, { etiqueta: string; punto: string; clas
   baja: { etiqueta: "Baja", punto: "⚪", clase: "text-slate-500" },
 };
 
-/** "servicios_acuicolas" → "Servicios acuicolas" */
+export const SEGMENTOS: Record<string, string> = {
+  acuicola: "Faenas acuícolas",
+  construccion: "Construcción y obras",
+  publico: "Sector público",
+  turismo: "Turismo de grupos",
+};
+
+/** "ciudad_matriz" → "Ciudad matriz" */
 export const legible = (clave: string) => {
   const t = clave.replace(/_/g, " ").trim();
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
 export const etiquetaEstado = (estado: string) => ESTADOS[estado]?.etiqueta ?? legible(estado);
+export const etiquetaSegmento = (segmento: string) => SEGMENTOS[segmento] ?? legible(segmento);

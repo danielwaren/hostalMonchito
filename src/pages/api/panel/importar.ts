@@ -20,7 +20,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
     const { omitidos, ...carga } = interpretarArchivos(archivos, guardados);
     await guardarCarga(carga);
     const partes = [
-      `Cargados: ${carga.prospectos.length} prospectos, ${carga.borradores.length} borradores y ${carga.documentos.length} documentos.`,
+      `Cargados: ${carga.prospectos.length} prospectos, ${carga.borradores.length} borradores, ${carga.clientes.length} clientes y ${carga.documentos.length} documentos.`,
     ];
     if (omitidos.length) {
       const resto = omitidos.length > 5 ? ` y ${omitidos.length - 5} más` : "";

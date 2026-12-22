@@ -1,9 +1,9 @@
 ---
 import Marco from "@/components/panel/Marco.astro";
 import Insignias from "@/components/panel/Insignias.astro";
-import { legible } from "@/lib/panel/constantes";
+import { etiquetaSegmento, legible } from "@/lib/panel/constantes";
 import { aHtml, parsearBorrador } from "@/lib/panel/borrador";
-import { nombreDe, obtenerProspecto } from "@/lib/panel/datos";
+import { licitacionAbierta, nombreDe, obtenerProspecto } from "@/lib/panel/datos";
 
 export const prerender = false;
 
@@ -21,13 +21,17 @@ const asunto = b?.meta.asunto ?? "";
 // Un borrador sin secciones "## " se muestra entero.
 const sinSecciones = b && b.secciones.length === 0 ? aHtml(b.crudo.replace(/^---\n[\s\S]*?\n---\n?/, "")) : "";
 const pendientes = [...new Set(b?.crudo.match(/\[PENDIENTE[^\]]*\]/g) ?? [])];
-const puedeEnviar = p?.estado === "aprobado" && para.includes("@") && correo && pendientes.length === 0;
+const abierta = !!p && licitacionAbierta(p);
+const puedeEnviar = p?.estado === "aprobado" && !abierta && para.includes("@") && correo && pendientes.length === 0;
 const mailto = `mailto:${encodeURIComponent(para).replace(/%40/g, "@").replace(/%2C/g, ",")}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(correo)}`;
 
 // Lo que ya se muestra aparte (o manda el panel) no se repite en "Datos".
-const APARTE = new Set(["id", "empresa", "estado", "notas", "prioridad", "puntaje", "borrador", "fecha_ultimo_contacto"]);
+const APARTE = new Set(["id", "empresa", "estado", "notas", "prioridad", "puntaje", "borrador", "fecha_ultimo_contacto", "motivo", "fuente"]);
 const esUrl = (v: string) => /^https?:\/\/\S+$/.test(v);
-const datos = Object.entries(p?.datos ?? {}).filter(([k, v]) => v && !APARTE.has(k));
+const datos = Object.entries(p?.datos ?? {})
+  .filter(([k, v]) => v && !APARTE.has(k))
+  .map(([k, v]) => [k, k === "segmento" ? etiquetaSegmento(v) : v]);
+const fuente = p?.datos.fuente ?? "";
 
 const ACCIONES = [
   { estado: "aprobado", texto: "Aprobar", clase: "bg-violet-600 text-white hover:bg-violet-700" },
@@ -52,12 +56,23 @@ const boton = "rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-sla
         </div>
         <form method="post" action={`/api/panel/prospecto/${p.id}`} class="flex flex-wrap gap-2">
           <input type="hidden" name="accion" value="estado" />
-          {ACCIONES.filter((a) => a.estado !== p.estado).map((a) => (
+          {ACCIONES.filter((a) => a.estado !== p.estado && !(abierta && a.estado === "aprobado")).map((a) => (
             <button name="estado" value={a.estado} class:list={["rounded-md px-3 py-1.5 text-sm font-medium", a.clase]}>{a.texto}</button>
           ))}
         </form>
       </div>
 
+      {abierta && (
+        <p class="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+          <strong>Licitación abierta: no contactar al organismo comprador.</strong>
+          Toda comunicación va por Mercado Público. Cierre: {p.datos.fecha_cierre}.
+        </p>
+      )}
+      {p.estado === "cliente_actual" && (
+        <p class="mt-4 rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm text-teal-900">
+          Ya es cliente. Esta ficha registra una señal nueva; no es para un correo de prospección.
+        </p>
+      )}
       {pendientes.length > 0 && (
         <p class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <strong>El borrador tiene datos pendientes:</strong> {pendientes.join(" · ")}
@@ -66,7 +81,14 @@ const boton = "rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-sla
 
       <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <div class="min-w-0 space-y-6 lg:col-span-2">
-          {b && (
+          <section class={tarjeta}>
+            <h2 class={subtitulo}>Señal</h2>
+            <p class="mt-2 leading-relaxed">{p.datos.motivo}</p>
+            {esUrl(fuente) && <a href={fuente} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block break-all text-sm text-green-800 underline">{fuente}</a>}
+            {fuente && !esUrl(fuente) && <p class="mt-2 break-words text-sm text-slate-500">{fuente}</p>}
+          </section>
+
+          {b && !abierta && (
             <section class={tarjeta}>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class={subtitulo}>Borrador de correo</h2>
@@ -92,7 +114,7 @@ const boton = "rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-sla
           )}
           {!b && <p class="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-500">Sin borrador cargado.</p>}
 
-          {whatsapp && (
+          {whatsapp && !abierta && (
             <section class={tarjeta}>
               <h2 class={subtitulo}>Versión WhatsApp</h2>
               <pre data-texto="whatsapp" class="my-3 whitespace-pre-wrap break-words rounded-lg bg-emerald-50 p-4 font-[inherit] text-[15px] leading-relaxed">{whatsapp}</pre>

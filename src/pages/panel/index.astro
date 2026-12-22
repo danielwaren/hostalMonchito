@@ -1,8 +1,8 @@
 ---
 import Marco from "@/components/panel/Marco.astro";
 import Insignias from "@/components/panel/Insignias.astro";
-import { PRIORIDADES, etiquetaEstado, legible } from "@/lib/panel/constantes";
-import { leerProspectos, motivoDe, nombreDe } from "@/lib/panel/datos";
+import { PRIORIDADES, etiquetaEstado, etiquetaSegmento } from "@/lib/panel/constantes";
+import { leerProspectos, licitacionAbierta, nombreDe } from "@/lib/panel/datos";
 
 export const prerender = false;
 
@@ -31,11 +31,13 @@ const lista = todos
 const segmentos = [...new Set(activos.map((p) => p.datos.segmento).filter(Boolean))].sort();
 const estados = [...new Set(todos.map((p) => p.estado))].sort();
 const contar = (estado: string) => activos.filter((p) => p.estado === estado).length;
+const altaPorRevisar = activos.filter((p) => prioridad(p) === "alta" && ["nuevo", "borrador_listo"].includes(p.estado)).length;
 const tarjetas = [
-  { titulo: "Borradores listos", valor: contar("borrador_listo"), clase: "border-sky-200 bg-sky-50 text-sky-800", estado: "borrador_listo" },
-  { titulo: "Aprobados por enviar", valor: contar("aprobado"), clase: "border-violet-200 bg-violet-50 text-violet-800", estado: "aprobado" },
-  { titulo: "Esperando respuesta", valor: contar("enviado"), clase: "border-amber-200 bg-amber-50 text-amber-800", estado: "enviado" },
-  { titulo: "Respondieron", valor: contar("respondió"), clase: "border-emerald-200 bg-emerald-50 text-emerald-800", estado: "respondió" },
+  { titulo: "Prioridad alta por revisar", valor: altaPorRevisar, clase: "border-red-200 bg-red-50 text-red-800", href: "/panel?prio=alta" },
+  { titulo: "Borradores listos", valor: contar("borrador_listo"), clase: "border-sky-200 bg-sky-50 text-sky-800", href: "/panel?estado=borrador_listo" },
+  { titulo: "Aprobados por enviar", valor: contar("aprobado"), clase: "border-violet-200 bg-violet-50 text-violet-800", href: "/panel?estado=aprobado" },
+  { titulo: "Esperando respuesta", valor: contar("enviado"), clase: "border-amber-200 bg-amber-50 text-amber-800", href: "/panel?estado=enviado" },
+  { titulo: "Respondieron", valor: contar("respondió"), clase: "border-emerald-200 bg-emerald-50 text-emerald-800", href: "/panel?estado=respondió" },
 ];
 const campo = "rounded-md border border-slate-300 bg-white px-2 py-1.5";
 ---
@@ -49,9 +51,9 @@ const campo = "rounded-md border border-slate-300 bg-white px-2 py-1.5";
     </div>
   ) : (
     <Fragment>
-      <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tarjetas.map((t) => (
-          <a href={`/panel?estado=${encodeURIComponent(t.estado)}`} class:list={["rounded-xl border p-4 hover:shadow-sm", t.clase]}>
+          <a href={t.href} class:list={["rounded-xl border p-4 hover:shadow-sm", t.clase]}>
             <span class="block text-3xl font-bold tabular-nums">{t.valor}</span>
             <span class="text-sm">{t.titulo}</span>
           </a>
@@ -65,7 +67,7 @@ const campo = "rounded-md border border-slate-300 bg-white px-2 py-1.5";
           <label class="flex flex-col gap-1"><span class="text-xs text-slate-500">Segmento</span>
             <select name="seg" class={campo}>
               <option value="">Todos</option>
-              {segmentos.map((s) => <option value={s} selected={s === f.seg}>{legible(s)}</option>)}
+              {segmentos.map((s) => <option value={s} selected={s === f.seg}>{etiquetaSegmento(s)}</option>)}
             </select></label>
         )}
         <label class="flex flex-col gap-1"><span class="text-xs text-slate-500">Prioridad</span>
@@ -90,9 +92,10 @@ const campo = "rounded-md border border-slate-300 bg-white px-2 py-1.5";
               <span class="min-w-0">
                 <span class="font-medium text-green-800">{nombreDe(p)}</span>
                 <span class="block text-xs text-slate-500">
-                  {[p.id, p.datos.segmento && legible(p.datos.segmento), p.datos.rubro, p.datos.comuna].filter(Boolean).join(" · ")}
+                  {[p.id, p.datos.segmento && etiquetaSegmento(p.datos.segmento), p.datos.ciudad_matriz].filter(Boolean).join(" · ")}
                 </span>
-                <span class="mt-1 line-clamp-2 text-sm text-slate-600">{motivoDe(p)}</span>
+                <span class="mt-1 line-clamp-2 text-sm text-slate-600">{p.datos.motivo}</span>
+                {licitacionAbierta(p) && <span class="mt-1 block text-xs font-medium text-red-700">Licitación abierta: no contactar al comprador</span>}
               </span>
               <span class="shrink-0"><Insignias estado={p.estado} prioridad={p.datos.prioridad} puntaje={p.datos.puntaje} /></span>
             </a>
