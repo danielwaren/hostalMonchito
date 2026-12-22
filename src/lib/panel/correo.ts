@@ -6,7 +6,7 @@
 import type { InStatement } from "@libsql/client";
 import { client } from "@/lib/db";
 import { parsearBorrador } from "./borrador";
-import { licitacionAbierta, nombreDe, prepararTablas, type Prospecto } from "./datos";
+import { leerClientes, licitacionAbierta, nombreDe, prepararTablas, type Prospecto } from "./datos";
 import { CUENTA, ErrorCorreo, buscar, carpeta, conGmail, guardarBorrador, type Mensaje } from "./gmail";
 
 export type Tipo = "enviado" | "respuesta" | "automatica" | "rebote" | "borrador";
@@ -106,12 +106,22 @@ export function correoListo(p: Prospecto): { para: string; asunto: string; texto
   return { para, asunto, texto };
 }
 
+/** Dominios de correo gratuito: ahí solo vale la dirección exacta, no el dominio. */
+const GENERICOS = /^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|msn|me|proton|protonmail|vtr|entel|terra|tie)\./;
+const dominioDe = (correo: string) => correo.split("@")[1] ?? "";
+const simple = (nombre: string) => nombre.normalize("NFD").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
 const claveBorrador = (id: string) => `borrador:${id}`;
 
 /** Prospectos con el correo listo que todavía no están en los borradores de Gmail. */
 export async function borradoresPorDejar(): Promise<Prospecto[]> {
   const hechos = new Set((await leerCorreos()).filter((r) => r.tipo === "borrador").map((r) => r.prospecto_id));
-  return (await leerConBorrador()).filter((p) => !hechos.has(p.id) && correoListo(p));
+  // A un cliente actual no se le escribe como prospecto, aunque su ficha siga con borrador.
+  const clientes = await leerClientes();
+  const nombres = new Set(clientes.map((c) => simple(c.empresa)));
+  const dominios = new Set(clientes.map((c) => c.dominio).filter((d) => d && !GENERICOS.test(d)));
+  const esCliente = (p: Prospecto) =>
+    nombres.has(simple(nombreDe(p))) || (correoListo(p)?.para.toLowerCase().split(", ") ?? []).some((c) => dominios.has(dominioDe(c)));
+  return (await leerConBorrador()).filter((p) => !hechos.has(p.id) && correoListo(p) && !esCliente(p));
 }
 
 /** Deja borradores en Gmail: uno, o todos los que faltan. `repetir` vuelve a crear uno ya dejado. */
@@ -147,9 +157,6 @@ export async function dejarBorradores(id?: string, repetir = false): Promise<num
 
 // ---------------------------------------------------------------- Respuestas
 
-/** Dominios de correo gratuito: ahí solo vale la dirección exacta, no el dominio. */
-const GENERICOS = /^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|msn|me|proton|protonmail|vtr|entel|terra|tie)\./;
-const dominioDe = (correo: string) => correo.split("@")[1] ?? "";
 const esRebote = (de: string) => /^(mailer-daemon|postmaster)@/.test(de);
 
 /** Junta de a pocos para no pasar el largo máximo de una búsqueda. */
