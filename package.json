@@ -39,6 +39,7 @@
     "gsap": "^3.15.0",
     "html2canvas": "^1.4.1",
     "html2pdf.js": "^0.14.0",
+    "imapflow": "^2.15.1",
     "jspdf": "^3.0.4",
     "marked": "^16.4.2",
     "nodemailer": "^8.0.5",

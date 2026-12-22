@@ -3,6 +3,7 @@ import Marco from "@/components/panel/Marco.astro";
 import Insignias from "@/components/panel/Insignias.astro";
 import { etiquetaSegmento, legible } from "@/lib/panel/constantes";
 import { aHtml, parsearBorrador } from "@/lib/panel/borrador";
+import { correoListo, enlaceGmail, leerCorreos } from "@/lib/panel/correo";
 import { licitacionAbierta, nombreDe, obtenerProspecto } from "@/lib/panel/datos";
 
 export const prerender = false;
@@ -21,6 +22,10 @@ const asunto = b?.meta.asunto ?? "";
 // Un borrador sin secciones "## " se muestra entero.
 const sinSecciones = b && b.secciones.length === 0 ? aHtml(b.crudo.replace(/^---\n[\s\S]*?\n---\n?/, "")) : "";
 const pendientes = [...new Set(b?.crudo.match(/\[PENDIENTE[^\]]*\]/g) ?? [])];
+const correos = p ? await leerCorreos(p.id) : [];
+const enGmail = correos.find((c) => c.tipo === "borrador");
+const TIPOS = { enviado: "Enviado", respuesta: "Respondió", automatica: "Respuesta automática", rebote: "Rebotó", borrador: "Borrador en Gmail" };
+const fechaCorta = (f: string) => new Date(f).toLocaleDateString("es-CL", { timeZone: "America/Santiago" });
 const abierta = !!p && licitacionAbierta(p);
 const puedeEnviar = p?.estado === "aprobado" && !abierta && para.includes("@") && correo && pendientes.length === 0;
 const mailto = `mailto:${encodeURIComponent(para).replace(/%40/g, "@").replace(/%2C/g, ",")}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(correo)}`;
@@ -92,7 +97,19 @@ const boton = "rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-sla
             <section class={tarjeta}>
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class={subtitulo}>Borrador de correo</h2>
-                {puedeEnviar && <a href={mailto} class="rounded-md bg-green-700 px-3 py-1 text-sm font-medium text-white hover:bg-green-800">Abrir en mi correo</a>}
+                <div class="flex flex-wrap gap-2">
+                  {correoListo(p) && (
+                    <form method="post" action="/api/panel/correo">
+                      <input type="hidden" name="accion" value="borradores" />
+                      <input type="hidden" name="id" value={p.id} />
+                      {enGmail && <input type="hidden" name="repetir" value="1" />}
+                      <button class={enGmail ? boton : "rounded-md bg-green-700 px-3 py-1 text-sm font-medium text-white hover:bg-green-800"}>
+                        {enGmail ? "Dejar otra vez en Gmail" : "Dejar borrador en Gmail"}
+                      </button>
+                    </form>
+                  )}
+                  {puedeEnviar && <a href={mailto} class={boton}>Abrir en mi correo</a>}
+                </div>
               </div>
               <dl class="mt-3 space-y-2 text-sm">
                 <div class="flex flex-wrap items-center gap-2"><dt class="text-slate-500">Para</dt><dd class="font-medium" data-texto="para">{para || "Sin correo"}</dd>
@@ -130,6 +147,21 @@ const boton = "rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-sla
         </div>
 
         <aside class="min-w-0 space-y-6">
+          {correos.length > 0 && (
+            <section class={tarjeta}>
+              <h2 class={subtitulo}>Correos</h2>
+              <ul class="mt-3 space-y-3 text-sm">
+                {correos.map((c) => (
+                  <li>
+                    <span class:list={["font-medium", c.tipo === "respuesta" && "text-emerald-800", c.tipo === "rebote" && "text-red-700"]}>{TIPOS[c.tipo]}</span>
+                    <span class="text-slate-500"> · {fechaCorta(c.fecha)}</span>
+                    {c.de && c.tipo !== "enviado" && <span class="block break-words text-slate-600">{c.de}</span>}
+                    <a class="block break-words text-green-800 underline" href={enlaceGmail(c)} target="_blank" rel="noopener noreferrer">{c.asunto || "Abrir en Gmail"}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section class={tarjeta}>
             <h2 class={subtitulo}>Datos</h2>
             <dl class="mt-3 space-y-2 text-sm">

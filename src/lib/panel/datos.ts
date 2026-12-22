@@ -19,7 +19,7 @@ export type Prospecto = {
 let tablas: Promise<unknown> | undefined;
 
 /** Crea las tablas la primera vez. Solo agrega: no toca las que ya existen. */
-function prepararTablas() {
+export function prepararTablas() {
   tablas ??= client
     .batch(
       [
