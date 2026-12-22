@@ -16,7 +16,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
         .filter((a): a is File => a instanceof File && a.size > 0)
         .map(async (a) => ({ nombre: a.name, texto: await a.text() })),
     );
-    const guardados = (await leerProspectos()).map((p) => p.id);
+    const guardados = new Map((await leerProspectos()).map((p) => [p.id, p.datos.empresa ?? ""]));
     const { omitidos, ...carga } = interpretarArchivos(archivos, guardados);
     await guardarCarga(carga);
     const partes = [

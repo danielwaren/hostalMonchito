@@ -16,7 +16,7 @@ const base = (ruta: string) => ruta.split(/[\\/]/).pop() ?? ruta;
  */
 export function interpretarArchivos(
   archivos: { nombre: string; texto: string }[],
-  idsGuardados: string[],
+  guardados: Map<string, string>,
 ): Carga & { omitidos: string[] } {
   const omitidos: string[] = [];
   const porId = new Map<string, Record<string, string>>();
@@ -44,7 +44,10 @@ export function interpretarArchivos(
       const { borrador_md, ...limpia }: Record<string, string> = Object.fromEntries(
         meta.fields!.filter(Boolean).map((k) => [k, String(fila[k] ?? "").trim()]),
       );
-      if (ID_VALIDO.test(limpia.id)) {
+      const otra = guardados.get(limpia.id);
+      if (otra && limpia.empresa && otra !== limpia.empresa) {
+        omitidos.push(`${limpia.id} ${limpia.empresa} (en el panel ese código es de ${otra})`);
+      } else if (ID_VALIDO.test(limpia.id)) {
         porId.set(limpia.id, limpia);
         if (borrador_md) borradores.push({ id: limpia.id, contenido: borrador_md });
       } else omitidos.push(`${base(a.nombre)}, fila ${i + 2} (id vacío o inválido)`);
@@ -52,7 +55,7 @@ export function interpretarArchivos(
   }
 
   const prospectos = [...porId.values()];
-  const conocidos = new Set([...idsGuardados, ...porId.keys()]);
+  const conocidos = new Set([...guardados.keys(), ...porId.keys()]);
   const idPorArchivo = new Map(prospectos.filter((p) => p.borrador).map((p) => [base(p.borrador), p.id]));
   const documentos: Carga["documentos"] = [];
 
