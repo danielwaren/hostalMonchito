@@ -1,0 +1,20 @@
+---
+import Marco from "@/components/panel/Marco.astro";
+export const prerender = false;
+---
+<Marco titulo="Cargar archivos" activo="/panel/importar">
+  <div class="max-w-2xl">
+    <h1 class="text-2xl font-bold">Cargar archivos</h1>
+    <p class="mt-2 text-slate-600">
+      Elige el CSV de prospectos y los borradores (.md) de tu prospección. Puedes seleccionar varios a la vez y repetir la carga cuando quieras.
+    </p>
+    <p class="mt-2 text-slate-600">
+      Si un prospecto ya está en el panel, se conservan su estado y sus notas. Los archivos quedan en la base privada del hostal, no en GitHub.
+    </p>
+    <form method="post" action="/api/panel/importar" enctype="multipart/form-data" class="mt-4 rounded-xl border border-slate-200 bg-white p-5">
+      <label class="block text-sm font-medium" for="archivos">Archivos .csv y .md (hasta 4 MB por carga)</label>
+      <input id="archivos" type="file" name="archivos" multiple required accept=".csv,.md" class="mt-2 block w-full text-sm" />
+      <button class="mt-4 rounded-md bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800">Cargar</button>
+    </form>
+  </div>
+</Marco>

@@ -1,0 +1,16 @@
+---
+import { ESTADOS, PRIORIDADES, etiquetaEstado } from "@/lib/panel/constantes";
+interface Props { estado: string; prioridad?: string; puntaje?: string }
+const { estado, prioridad = "", puntaje = "" } = Astro.props;
+const p = PRIORIDADES[prioridad.toLowerCase()];
+---
+<span class="inline-flex flex-wrap items-center gap-2">
+  {(p || puntaje) && (
+    <span class:list={["font-semibold tabular-nums", p?.clase ?? "text-slate-500"]} title={p && `Prioridad ${p.etiqueta}`}>
+      {p?.punto} {puntaje || p?.etiqueta}
+    </span>
+  )}
+  <span class:list={["whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", ESTADOS[estado]?.clase ?? "bg-slate-100"]}>
+    {etiquetaEstado(estado)}
+  </span>
+</span>
