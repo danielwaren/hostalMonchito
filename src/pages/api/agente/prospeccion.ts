@@ -1,6 +1,6 @@
 export const prerender = false;
 
-/** Entrada del agente de búsqueda: lee la lista y sube resultados. Se protege con PROSPECCION_TOKEN. */
+/** Entrada del agente de búsqueda: lee la lista y sube resultados. Se protege con una clave propia. */
 import type { APIRoute } from "astro";
 import {
   DatosInvalidos,

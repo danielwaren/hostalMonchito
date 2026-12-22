@@ -17,7 +17,7 @@ const PUBLIC_PATHS = [
   // Lo llaman visitantes anónimos desde las páginas públicas: si se
   // protege, no se registra ninguna visita.
   "/api/track",
-  // Lo usa el agente de búsqueda, sin sesión: exige PROSPECCION_TOKEN.
+  // Lo usa el agente de búsqueda, sin sesión: exige una clave propia.
   "/api/agente/prospeccion",
   // Los tiene que poder leer Google sin sesión.
   "/sitemap.xml",

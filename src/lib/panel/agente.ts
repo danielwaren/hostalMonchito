@@ -9,13 +9,15 @@ import { client } from "@/lib/db";
 import { SEGMENTOS } from "./constantes";
 import { guardarClienteSql, hoy, obtenerProspecto, prepararTablas } from "./datos";
 
-const huella = (s: string) => createHash("sha256").update(s).digest();
-
-/** Exige `Authorization: Bearer <PROSPECCION_TOKEN>`. Sin token configurado, no entra nadie. */
+/**
+ * Exige `Authorization: Bearer <clave>`. El sitio no guarda la clave, solo su
+ * SHA-256 en hexadecimal (PROSPECCION_TOKEN_SHA256). Si falta, no entra nadie.
+ */
 export function agenteAutorizado(request: Request): boolean {
-  const token = process.env.PROSPECCION_TOKEN ?? "";
+  const esperada = process.env.PROSPECCION_TOKEN_SHA256?.trim().toLowerCase() ?? "";
   const recibido = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1] ?? "";
-  return token.length >= 24 && timingSafeEqual(huella(recibido), huella(token));
+  if (!recibido || !/^[0-9a-f]{64}$/.test(esperada)) return false;
+  return timingSafeEqual(createHash("sha256").update(recibido).digest(), Buffer.from(esperada, "hex"));
 }
 
 const CAMPOS = [
