@@ -13,6 +13,7 @@ import {
   Settings2,
   SquareTerminal,
   BarChart2,
+  Send,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -58,6 +59,12 @@ const data = {
       title: "Actividad del sitio",
       url: "/analytics",
       icon: BarChart2,
+      items: [],
+    },
+    {
+      title: "Prospección",
+      url: "/panel",
+      icon: Send,
       items: [],
     },
     {

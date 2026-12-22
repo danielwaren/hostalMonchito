@@ -40,14 +40,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
+  const esPanel = pathname === "/panel" || pathname.startsWith("/panel/");
   const session = await getSession(context.request);
   const email = session?.user?.email ?? "";
 
   if (!session?.user || !ALLOWED_EMAILS.includes(email)) {
-    return context.redirect("/login");
+    // Quien abre el panel desde el teléfono vuelve ahí después de entrar.
+    return context.redirect(esPanel ? "/login?volver=/panel" : "/login");
   }
 
   context.locals.user = session.user;
 
-  return next();
+  const respuesta = await next();
+  if (esPanel) {
+    respuesta.headers.set("X-Robots-Tag", "noindex, nofollow");
+    respuesta.headers.set("Cache-Control", "private, no-store");
+  }
+  return respuesta;
 });

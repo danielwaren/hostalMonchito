@@ -1,0 +1,60 @@
+---
+interface Props {
+  titulo: string;
+  activo: "/panel" | "/panel/resumen" | "/panel/clientes" | "/panel/importar";
+}
+const { titulo, activo } = Astro.props;
+const aviso = Astro.url.searchParams.get("aviso");
+const ENLACES = [
+  { href: "/panel", texto: "Prospectos" },
+  { href: "/panel/resumen", texto: "Resumen" },
+  { href: "/panel/clientes", texto: "Clientes actuales" },
+  { href: "/panel/importar", texto: "Cargar archivos" },
+];
+---
+<!doctype html>
+<html lang="es-CL">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{titulo} · Prospección Hostal Monchito</title>
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-800" style="font-family: system-ui, sans-serif">
+    <header class="bg-green-950 text-white">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+        <a href="/panel" class="leading-tight">
+          <span class="block font-semibold">Prospección</span>
+          <span class="block text-xs text-green-100">Hostal Monchito · panel privado</span>
+        </a>
+        <nav class="flex flex-wrap gap-1 text-sm" aria-label="Prospección">
+          {ENLACES.map((e) => (
+            <a
+              href={e.href}
+              aria-current={e.href === activo ? "page" : undefined}
+              class:list={["rounded-md px-3 py-1.5", e.href === activo ? "bg-white/15 font-medium" : "text-green-100 hover:bg-white/10"]}
+            >{e.texto}</a>
+          ))}
+        </nav>
+        <a href="/Dashboard" class="ml-auto text-xs text-green-100 hover:underline">Volver al Dashboard</a>
+      </div>
+    </header>
+    <main class="mx-auto max-w-7xl px-4 py-6">
+      {aviso && <p role="status" class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{aviso}</p>}
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  .prosa h1 { font-size: 1.5rem; font-weight: 700; margin: 1.5rem 0 .75rem; }
+  .prosa h2 { font-size: 1.25rem; font-weight: 600; margin: 1.5rem 0 .5rem; }
+  .prosa h3 { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 .5rem; }
+  .prosa p { margin: .5rem 0; line-height: 1.65; }
+  .prosa ul { list-style: disc; padding-left: 1.5rem; margin: .5rem 0; }
+  .prosa ol { list-style: decimal; padding-left: 1.5rem; margin: .5rem 0; }
+  .prosa a { color: #15803d; text-decoration: underline; overflow-wrap: anywhere; }
+  .prosa table { display: block; overflow-x: auto; font-size: .875rem; margin: .75rem 0; border-collapse: collapse; }
+  .prosa th, .prosa td { border: 1px solid #e2e8f0; padding: .25rem .5rem; text-align: left; vertical-align: top; }
+</style>

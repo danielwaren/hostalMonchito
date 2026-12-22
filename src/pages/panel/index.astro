@@ -1,0 +1,108 @@
+---
+import Marco from "@/components/panel/Marco.astro";
+import Insignias from "@/components/panel/Insignias.astro";
+import { PRIORIDADES, etiquetaEstado, etiquetaSegmento } from "@/lib/panel/constantes";
+import { leerProspectos, licitacionAbierta, nombreDe } from "@/lib/panel/datos";
+
+export const prerender = false;
+
+const q = Astro.url.searchParams;
+const f = {
+  seg: q.get("seg") ?? "",
+  prio: q.get("prio") ?? "",
+  estado: q.get("estado") ?? "",
+  texto: (q.get("q") ?? "").trim().toLowerCase(),
+};
+
+const todos = await leerProspectos();
+const activos = todos.filter((p) => p.estado !== "descartado");
+const orden: Record<string, number> = { alta: 0, media: 1, baja: 2 };
+const prioridad = (p: (typeof todos)[number]) => (p.datos.prioridad ?? "").toLowerCase();
+
+const lista = todos
+  .filter((p) => !f.seg || p.datos.segmento === f.seg)
+  .filter((p) => !f.prio || prioridad(p) === f.prio)
+  .filter((p) => (f.estado ? p.estado === f.estado : p.estado !== "descartado"))
+  .filter((p) => !f.texto || [...Object.values(p.datos), p.notas].join(" ").toLowerCase().includes(f.texto))
+  .sort((a, b) =>
+    (orden[prioridad(a)] ?? 3) - (orden[prioridad(b)] ?? 3) ||
+    (Number(b.datos.puntaje) || 0) - (Number(a.datos.puntaje) || 0));
+
+const segmentos = [...new Set(activos.map((p) => p.datos.segmento).filter(Boolean))].sort();
+const estados = [...new Set(todos.map((p) => p.estado))].sort();
+const contar = (estado: string) => activos.filter((p) => p.estado === estado).length;
+const altaPorRevisar = activos.filter((p) => prioridad(p) === "alta" && ["nuevo", "borrador_listo"].includes(p.estado)).length;
+const tarjetas = [
+  { titulo: "Prioridad alta por revisar", valor: altaPorRevisar, clase: "border-red-200 bg-red-50 text-red-800", href: "/panel?prio=alta" },
+  { titulo: "Borradores listos", valor: contar("borrador_listo"), clase: "border-sky-200 bg-sky-50 text-sky-800", href: "/panel?estado=borrador_listo" },
+  { titulo: "Aprobados por enviar", valor: contar("aprobado"), clase: "border-violet-200 bg-violet-50 text-violet-800", href: "/panel?estado=aprobado" },
+  { titulo: "Esperando respuesta", valor: contar("enviado"), clase: "border-amber-200 bg-amber-50 text-amber-800", href: "/panel?estado=enviado" },
+  { titulo: "Respondieron", valor: contar("respondió"), clase: "border-emerald-200 bg-emerald-50 text-emerald-800", href: "/panel?estado=respondió" },
+];
+const campo = "rounded-md border border-slate-300 bg-white px-2 py-1.5";
+---
+<Marco titulo="Prospectos" activo="/panel">
+  <h1 class="sr-only">Prospectos</h1>
+  {todos.length === 0 ? (
+    <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+      <p class="text-lg font-medium">Todavía no se han cargado los prospectos</p>
+      <p class="mt-1 text-slate-600">Sube los archivos de tu prospección y aparecerán aquí con su estado, notas y borradores.</p>
+      <a href="/panel/importar" class="mt-4 inline-block rounded-md bg-green-700 px-4 py-2 font-medium text-white hover:bg-green-800">Cargar archivos</a>
+    </div>
+  ) : (
+    <Fragment>
+      <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {tarjetas.map((t) => (
+          <a href={t.href} class:list={["rounded-xl border p-4 hover:shadow-sm", t.clase]}>
+            <span class="block text-3xl font-bold tabular-nums">{t.valor}</span>
+            <span class="text-sm">{t.titulo}</span>
+          </a>
+        ))}
+      </section>
+
+      <form method="get" action="/panel" class="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm">
+        <label class="flex flex-col gap-1"><span class="text-xs text-slate-500">Buscar</span>
+          <input name="q" value={q.get("q") ?? ""} class={campo} /></label>
+        {segmentos.length > 0 && (
+          <label class="flex flex-col gap-1"><span class="text-xs text-slate-500">Segmento</span>
+            <select name="seg" class={campo}>
+              <option value="">Todos</option>
+              {segmentos.map((s) => <option value={s} selected={s === f.seg}>{etiquetaSegmento(s)}</option>)}
+            </select></label>
+        )}
+        <label class="flex flex-col gap-1"><span class="text-xs text-slate-500">Prioridad</span>
+          <select name="prio" class={campo}>
+            <option value="">Todas</option>
+            {Object.entries(PRIORIDADES).map(([k, v]) => <option value={k} selected={k === f.prio}>{v.etiqueta}</option>)}
+          </select></label>
+        <label class="flex flex-col gap-1"><span class="text-xs text-slate-500">Estado</span>
+          <select name="estado" class={campo}>
+            <option value="">Todos (sin descartados)</option>
+            {estados.map((e) => <option value={e} selected={e === f.estado}>{etiquetaEstado(e)}</option>)}
+          </select></label>
+        <button class="rounded-md bg-green-700 px-4 py-1.5 font-medium text-white hover:bg-green-800">Filtrar</button>
+        <a href="/panel" class="py-1.5 text-slate-500 hover:underline">Limpiar</a>
+      </form>
+
+      <p class="mt-4 text-sm text-slate-500">{lista.length} de {todos.length} prospectos</p>
+      <ul class="mt-2 divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        {lista.map((p) => (
+          <li>
+            <a href={`/panel/prospecto/${p.id}`} class="flex flex-col gap-2 px-4 py-3 hover:bg-green-50 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+              <span class="min-w-0">
+                <span class="font-medium text-green-800">{nombreDe(p)}</span>
+                <span class="block text-xs text-slate-500">
+                  {[p.id, p.datos.segmento && etiquetaSegmento(p.datos.segmento), p.datos.ciudad_matriz].filter(Boolean).join(" · ")}
+                </span>
+                <span class="mt-1 line-clamp-2 text-sm text-slate-600">{p.datos.motivo}</span>
+                {licitacionAbierta(p) && <span class="mt-1 block text-xs font-medium text-red-700">Licitación abierta: no contactar al comprador</span>}
+              </span>
+              <span class="shrink-0"><Insignias estado={p.estado} prioridad={p.datos.prioridad} puntaje={p.datos.puntaje} /></span>
+            </a>
+          </li>
+        ))}
+        {lista.length === 0 && <li class="p-10 text-center text-slate-500">Ningún prospecto coincide con los filtros.</li>}
+      </ul>
+    </Fragment>
+  )}
+</Marco>

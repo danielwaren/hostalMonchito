@@ -63,7 +63,8 @@ const error = Astro.url.searchParams.get('error');
         <script>
           import { signIn } from "auth-astro/client";
           document.getElementById("google-signin")?.addEventListener("click", () => {
-            signIn("google", { callbackUrl: "/Dashboard" });
+            const volver = new URLSearchParams(location.search).get("volver");
+            signIn("google", { callbackUrl: volver === "/panel" ? volver : "/Dashboard" });
           });
         </script>
       </div>

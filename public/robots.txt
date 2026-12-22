@@ -4,6 +4,7 @@ Allow: /
 # Panel de administración y datos internos: no deben indexarse
 Disallow: /Dashboard
 Disallow: /analytics
+Disallow: /panel
 Disallow: /login
 Disallow: /api/
 Disallow: /v/

@@ -1,0 +1,171 @@
+---
+import Marco from "@/components/panel/Marco.astro";
+import Insignias from "@/components/panel/Insignias.astro";
+import { etiquetaSegmento, legible } from "@/lib/panel/constantes";
+import { aHtml, parsearBorrador } from "@/lib/panel/borrador";
+import { licitacionAbierta, nombreDe, obtenerProspecto } from "@/lib/panel/datos";
+
+export const prerender = false;
+
+const id = Astro.params.id ?? "";
+const p = await obtenerProspecto(id);
+if (!p) Astro.response.status = 404;
+
+const b = p && parsearBorrador(p.borrador_md);
+const seccion = (nombre: string) => b?.secciones.find((s) => s.titulo.toLowerCase() === nombre)?.texto ?? "";
+const correo = seccion("correo");
+const whatsapp = seccion("whatsapp");
+const otras = b?.secciones.filter((s) => !["correo", "whatsapp"].includes(s.titulo.toLowerCase())) ?? [];
+const para = b?.meta.para ?? "";
+const asunto = b?.meta.asunto ?? "";
+// Un borrador sin secciones "## " se muestra entero.
+const sinSecciones = b && b.secciones.length === 0 ? aHtml(b.crudo.replace(/^---\n[\s\S]*?\n---\n?/, "")) : "";
+const pendientes = [...new Set(b?.crudo.match(/\[PENDIENTE[^\]]*\]/g) ?? [])];
+const abierta = !!p && licitacionAbierta(p);
+const puedeEnviar = p?.estado === "aprobado" && !abierta && para.includes("@") && correo && pendientes.length === 0;
+const mailto = `mailto:${encodeURIComponent(para).replace(/%40/g, "@").replace(/%2C/g, ",")}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(correo)}`;
+
+// Lo que ya se muestra aparte (o manda el panel) no se repite en "Datos".
+const APARTE = new Set(["id", "empresa", "estado", "notas", "prioridad", "puntaje", "borrador", "fecha_ultimo_contacto", "motivo", "fuente"]);
+const esUrl = (v: string) => /^https?:\/\/\S+$/.test(v);
+const datos = Object.entries(p?.datos ?? {})
+  .filter(([k, v]) => v && !APARTE.has(k))
+  .map(([k, v]) => [k, k === "segmento" ? etiquetaSegmento(v) : v]);
+const fuente = p?.datos.fuente ?? "";
+
+const ACCIONES = [
+  { estado: "aprobado", texto: "Aprobar", clase: "bg-violet-600 text-white hover:bg-violet-700" },
+  { estado: "enviado", texto: "Ya lo envié", clase: "bg-amber-600 text-white hover:bg-amber-700" },
+  { estado: "respondió", texto: "Respondió", clase: "bg-emerald-700 text-white hover:bg-emerald-800" },
+  { estado: "descartado", texto: "Descartar", clase: "border border-slate-300 bg-white hover:bg-slate-100" },
+];
+const tarjeta = "rounded-xl border border-slate-200 bg-white p-5";
+const subtitulo = "text-sm font-semibold uppercase tracking-wide text-slate-500";
+const boton = "rounded-md border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100";
+---
+<Marco titulo={p ? nombreDe(p) : "No existe"} activo="/panel">
+  <a href="/panel" class="text-sm text-green-800 hover:underline">← Volver a prospectos</a>
+  {!p && <p class="mt-4">No existe el prospecto {id}.</p>}
+  {p && (
+    <Fragment>
+      <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="text-xs text-slate-500">{p.id}</p>
+          <h1 class="text-2xl font-bold">{nombreDe(p)}</h1>
+          <Insignias estado={p.estado} prioridad={p.datos.prioridad} puntaje={p.datos.puntaje} />
+        </div>
+        <form method="post" action={`/api/panel/prospecto/${p.id}`} class="flex flex-wrap gap-2">
+          <input type="hidden" name="accion" value="estado" />
+          {ACCIONES.filter((a) => a.estado !== p.estado && !(abierta && a.estado === "aprobado")).map((a) => (
+            <button name="estado" value={a.estado} class:list={["rounded-md px-3 py-1.5 text-sm font-medium", a.clase]}>{a.texto}</button>
+          ))}
+        </form>
+      </div>
+
+      {abierta && (
+        <p class="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+          <strong>Licitación abierta: no contactar al organismo comprador.</strong>
+          Toda comunicación va por Mercado Público. Cierre: {p.datos.fecha_cierre}.
+        </p>
+      )}
+      {p.estado === "cliente_actual" && (
+        <p class="mt-4 rounded-xl border border-teal-300 bg-teal-50 p-4 text-sm text-teal-900">
+          Ya es cliente. Esta ficha registra una señal nueva; no es para un correo de prospección.
+        </p>
+      )}
+      {pendientes.length > 0 && (
+        <p class="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <strong>El borrador tiene datos pendientes:</strong> {pendientes.join(" · ")}
+        </p>
+      )}
+
+      <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <div class="min-w-0 space-y-6 lg:col-span-2">
+          <section class={tarjeta}>
+            <h2 class={subtitulo}>Señal</h2>
+            <p class="mt-2 leading-relaxed">{p.datos.motivo}</p>
+            {esUrl(fuente) && <a href={fuente} target="_blank" rel="noopener noreferrer" class="mt-2 inline-block break-all text-sm text-green-800 underline">{fuente}</a>}
+            {fuente && !esUrl(fuente) && <p class="mt-2 break-words text-sm text-slate-500">{fuente}</p>}
+          </section>
+
+          {b && !abierta && (
+            <section class={tarjeta}>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class={subtitulo}>Borrador de correo</h2>
+                {puedeEnviar && <a href={mailto} class="rounded-md bg-green-700 px-3 py-1 text-sm font-medium text-white hover:bg-green-800">Abrir en mi correo</a>}
+              </div>
+              <dl class="mt-3 space-y-2 text-sm">
+                <div class="flex flex-wrap items-center gap-2"><dt class="text-slate-500">Para</dt><dd class="font-medium" data-texto="para">{para || "Sin correo"}</dd>
+                  {para && <button type="button" data-copiar="para" class={boton}>Copiar</button>}</div>
+                <div class="flex flex-wrap items-center gap-2"><dt class="text-slate-500">Asunto</dt><dd class="font-medium" data-texto="asunto">{asunto}</dd>
+                  {asunto && <button type="button" data-copiar="asunto" class={boton}>Copiar</button>}</div>
+              </dl>
+              {correo && (
+                <Fragment>
+                  <pre data-texto="correo" class="my-3 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-4 font-[inherit] text-[15px] leading-relaxed">{correo}</pre>
+                  <button type="button" data-copiar="correo" class={boton}>Copiar correo</button>
+                </Fragment>
+              )}
+              {sinSecciones && <div class="prosa mt-3 text-sm" set:html={sinSecciones} />}
+              {!puedeEnviar && correo && p.estado !== "enviado" && (
+                <p class="mt-2 text-xs text-slate-500">«Abrir en mi correo» aparece cuando lo apruebas y no quedan datos pendientes. Nada se envía solo.</p>
+              )}
+            </section>
+          )}
+          {!b && <p class="rounded-xl border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-500">Sin borrador cargado.</p>}
+
+          {whatsapp && !abierta && (
+            <section class={tarjeta}>
+              <h2 class={subtitulo}>Versión WhatsApp</h2>
+              <pre data-texto="whatsapp" class="my-3 whitespace-pre-wrap break-words rounded-lg bg-emerald-50 p-4 font-[inherit] text-[15px] leading-relaxed">{whatsapp}</pre>
+              <button type="button" data-copiar="whatsapp" class={boton}>Copiar</button>
+            </section>
+          )}
+          {otras.map((s) => (
+            <section class={tarjeta}>
+              <h2 class={subtitulo}>{s.titulo}</h2>
+              <div class="prosa mt-2 text-sm" set:html={aHtml(s.texto)} />
+            </section>
+          ))}
+        </div>
+
+        <aside class="min-w-0 space-y-6">
+          <section class={tarjeta}>
+            <h2 class={subtitulo}>Datos</h2>
+            <dl class="mt-3 space-y-2 text-sm">
+              {datos.map(([k, v]) => (
+                <div>
+                  <dt class="text-xs text-slate-500">{legible(k)}</dt>
+                  <dd class="break-words">{esUrl(v) ? <a class="text-green-800 underline" href={v} target="_blank" rel="noopener noreferrer">{v}</a> : v}</dd>
+                </div>
+              ))}
+              {p.fecha_ultimo_contacto && <div><dt class="text-xs text-slate-500">Último contacto</dt><dd>{p.fecha_ultimo_contacto}</dd></div>}
+            </dl>
+          </section>
+          <form method="post" action={`/api/panel/prospecto/${p.id}`} class={tarjeta}>
+            <input type="hidden" name="accion" value="notas" />
+            <label class={subtitulo} for="notas">Notas</label>
+            <textarea id="notas" name="notas" rows="6" maxlength="5000" class="mt-2 w-full rounded-md border border-slate-300 bg-white p-2 text-sm">{p.notas}</textarea>
+            <button class="mt-2 rounded-md bg-slate-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-900">Guardar notas</button>
+          </form>
+        </aside>
+      </div>
+    </Fragment>
+  )}
+</Marco>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copiar]").forEach((boton) => {
+    const original = boton.textContent;
+    boton.addEventListener("click", async () => {
+      const texto = document.querySelector(`[data-texto="${boton.dataset.copiar}"]`)?.textContent ?? "";
+      try {
+        await navigator.clipboard.writeText(texto.trim());
+        boton.textContent = "¡Copiado!";
+      } catch {
+        boton.textContent = "No se pudo copiar";
+      }
+      setTimeout(() => (boton.textContent = original), 1500);
+    });
+  });
+</script>

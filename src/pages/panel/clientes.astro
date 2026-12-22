@@ -1,0 +1,43 @@
+---
+import Marco from "@/components/panel/Marco.astro";
+import { SEGMENTOS, etiquetaSegmento } from "@/lib/panel/constantes";
+import { leerClientes } from "@/lib/panel/datos";
+
+export const prerender = false;
+const clientes = await leerClientes();
+const campo = "rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm";
+---
+<Marco titulo="Clientes actuales" activo="/panel/clientes">
+  <div class="max-w-3xl">
+    <h1 class="text-2xl font-bold">Clientes actuales</h1>
+    <p class="mt-1 text-sm text-slate-600">Ya trabajan con el hostal: no se les escribe como prospectos nuevos.</p>
+    <ul class="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+      {clientes.map((c) => (
+        <li class="flex items-start justify-between gap-4 px-4 py-3">
+          <div class="min-w-0">
+            <p class="font-medium">{c.empresa}</p>
+            <p class="text-xs text-slate-500">{[c.segmento && etiquetaSegmento(c.segmento), c.dominio].filter(Boolean).join(" · ")}</p>
+            <p class="text-sm text-slate-600">{c.notas}</p>
+          </div>
+          <form method="post" action="/api/panel/clientes">
+            <input type="hidden" name="accion" value="eliminar" />
+            <input type="hidden" name="empresa" value={c.empresa} />
+            <button class="text-xs text-slate-500 hover:text-red-700" aria-label={`Quitar ${c.empresa}`}>Quitar</button>
+          </form>
+        </li>
+      ))}
+      {clientes.length === 0 && <li class="p-6 text-center text-slate-500">Todavía no hay clientes cargados.</li>}
+    </ul>
+    <form method="post" action="/api/panel/clientes" class="mt-6 grid gap-3 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+      <h2 class="font-semibold sm:col-span-2">Agregar cliente</h2>
+      <input type="hidden" name="accion" value="agregar" />
+      <input name="empresa" required maxlength="200" placeholder="Empresa" aria-label="Empresa" class={campo} />
+      <input name="dominio" maxlength="200" placeholder="Sitio web (opcional)" aria-label="Sitio web" class={campo} />
+      <select name="segmento" aria-label="Segmento" class={campo}>
+        {Object.entries(SEGMENTOS).map(([k, v]) => <option value={k}>{v}</option>)}
+      </select>
+      <input name="notas" maxlength="1000" placeholder="Notas" aria-label="Notas" class={campo} />
+      <button class="rounded-md bg-green-700 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-800 sm:justify-self-start">Agregar</button>
+    </form>
+  </div>
+</Marco>
