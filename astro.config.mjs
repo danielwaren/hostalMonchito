@@ -10,7 +10,8 @@ export default defineConfig({
   site: 'https://www.hostalmonchito.cl',
   integrations: [tailwind(), react(), auth()],
   output: 'server',
-  adapter: vercel(),
+  // Revisar el correo del hostal puede tardar más que el límite por defecto.
+  adapter: vercel({ maxDuration: 60 }),
   security: {
     // Auth.js maneja su propia protección CSRF (token double-submit).
     checkOrigin: false,
