@@ -1,0 +1,54 @@
+---
+import { borradoresPorDejar, leerCorreos, ultimaRevision } from "@/lib/panel/correo";
+interface Props { nombres: Map<string, string> }
+const { nombres } = Astro.props;
+
+const [revision, correos, porDejar] = await Promise.all([ultimaRevision(), leerCorreos(), borradoresPorDejar()]);
+const rebotes = [...new Set(correos.filter((c) => c.tipo === "rebote").map((c) => c.prospecto_id))].filter((id) => nombres.has(id));
+const hace = revision ? Date.now() - Date.parse(revision.fecha) : Infinity;
+const cuando = revision && new Date(revision.fecha).toLocaleString("es-CL", { timeZone: "America/Santiago", dateStyle: "short", timeStyle: "short" });
+const boton = "rounded-md px-3 py-1.5 text-sm font-medium";
+---
+<section class="mt-4 rounded-xl border border-slate-200 bg-white p-4" aria-label="Correo del hostal">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="min-w-0 text-sm text-slate-600" data-correo data-auto={hace > 60 * 60 * 1000 ? "1" : undefined} role="status">
+      {revision ? <Fragment><strong class="text-slate-800">Última revisión del correo, {cuando}:</strong> {revision.aviso}</Fragment> : "Todavía no se revisa el correo del hostal."}
+    </p>
+    <div class="flex flex-wrap gap-2">
+      <form method="post" action="/api/panel/correo">
+        <input type="hidden" name="accion" value="revisar" />
+        <button class:list={[boton, "border border-slate-300 hover:bg-slate-100"]}>Revisar respuestas</button>
+      </form>
+      {porDejar.length > 0 && (
+        <form method="post" action="/api/panel/correo">
+          <input type="hidden" name="accion" value="borradores" />
+          <button class:list={[boton, "bg-green-700 text-white hover:bg-green-800"]}>
+            Dejar {porDejar.length} {porDejar.length === 1 ? "borrador" : "borradores"} en Gmail
+          </button>
+        </form>
+      )}
+    </div>
+  </div>
+  {rebotes.length > 0 && (
+    <p class="mt-2 text-sm text-red-700">
+      Rebotaron, hay que buscar otro correo: {rebotes.map((id, i) => <Fragment>{i > 0 && ", "}<a class="underline" href={`/panel/prospecto/${id}`}>{nombres.get(id)}</a></Fragment>)}
+    </p>
+  )}
+</section>
+
+<script>
+  // Al abrir el panel, si pasó más de una hora desde la última revisión, se revisa solo.
+  const estado = document.querySelector<HTMLElement>("[data-correo][data-auto]");
+  if (estado) {
+    estado.textContent = "Revisando el correo del hostal…";
+    const datos = new FormData();
+    datos.set("accion", "revisar");
+    fetch("/api/panel/correo", { method: "POST", body: datos, headers: { Accept: "application/json" } })
+      .then((r) => r.json())
+      .then(({ aviso, cambios }) => {
+        if (cambios) location.reload();
+        else estado.textContent = `Correo del hostal, recién: ${aviso}`;
+      })
+      .catch(() => (estado.textContent = "No se pudo revisar el correo. Prueba con «Revisar respuestas»."));
+  }
+</script>
