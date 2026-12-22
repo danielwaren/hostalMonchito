@@ -11,7 +11,7 @@ const boton = "rounded-md px-3 py-1.5 text-sm font-medium";
 ---
 <section class="mt-4 rounded-xl border border-slate-200 bg-white p-4" aria-label="Correo del hostal">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="min-w-0 text-sm text-slate-600" data-correo data-auto={hace > 60 * 60 * 1000 ? "1" : undefined} role="status">
+    <p class="min-w-0 text-sm text-slate-600" data-correo data-auto={hace > 5 * 60 * 1000 ? "1" : undefined} role="status">
       {revision ? <Fragment><strong class="text-slate-800">Última revisión del correo, {cuando}:</strong> {revision.aviso}</Fragment> : "Todavía no se revisa el correo del hostal."}
     </p>
     <div class="flex flex-wrap gap-2">
@@ -37,7 +37,7 @@ const boton = "rounded-md px-3 py-1.5 text-sm font-medium";
 </section>
 
 <script>
-  // Al abrir el panel, si pasó más de una hora desde la última revisión, se revisa solo.
+  // Al abrir el panel, si pasaron más de 5 minutos desde la última revisión, se revisa solo.
   const estado = document.querySelector<HTMLElement>("[data-correo][data-auto]");
   if (estado) {
     estado.textContent = "Revisando el correo del hostal…";
