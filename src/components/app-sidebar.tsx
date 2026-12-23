@@ -14,6 +14,7 @@ import {
   SquareTerminal,
   BarChart2,
   Send,
+  UtensilsCrossed,
 } from "lucide-react"
 
 import { NavMain } from "@/components/nav-main"
@@ -65,6 +66,12 @@ const data = {
       title: "Prospección",
       url: "/panel",
       icon: Send,
+      items: [],
+    },
+    {
+      title: "Carta del restaurante",
+      url: "/panel/carta",
+      icon: UtensilsCrossed,
       items: [],
     },
     {

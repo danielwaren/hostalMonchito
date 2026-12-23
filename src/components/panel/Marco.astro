@@ -1,7 +1,7 @@
 ---
 interface Props {
   titulo: string;
-  activo: "/panel" | "/panel/resumen" | "/panel/clientes" | "/panel/importar";
+  activo: "/panel" | "/panel/resumen" | "/panel/clientes" | "/panel/importar" | "/panel/carta";
 }
 const { titulo, activo } = Astro.props;
 const aviso = Astro.url.searchParams.get("aviso");
@@ -10,6 +10,7 @@ const ENLACES = [
   { href: "/panel/resumen", texto: "Resumen" },
   { href: "/panel/clientes", texto: "Clientes actuales" },
   { href: "/panel/importar", texto: "Cargar archivos" },
+  { href: "/panel/carta", texto: "Carta" },
 ];
 ---
 <!doctype html>
