@@ -48,7 +48,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   if (!session?.user || !ALLOWED_EMAILS.includes(email)) {
     // Quien abre el panel desde el teléfono vuelve ahí después de entrar.
-    return context.redirect(esPanel ? "/login?volver=/panel" : "/login");
+    return context.redirect(esPanel ? `/login?volver=${pathname === "/panel/carta" ? pathname : "/panel"}` : "/login");
   }
 
   context.locals.user = session.user;
